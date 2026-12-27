@@ -1,0 +1,19 @@
+# Upgrading the project skill
+
+The canonical skill lives in .agents/skills/nova-explainer. CLAUDE.md and the Claude skill route to the same instructions. Avoid duplicate manuals. The skill version tracks guidance releases. schemaVersion tracks project compatibility independently. Existing projects without a version are treated as legacy. Add migrations before changing stored fields, keep fixtures for each old shape and reject unknown future versions. Never overwrite a source project during migration.
+
+## Change types
+
+1. Durable user preference or verified quality improvement: add a short dated entry to notes.md, link the relevant guide and update the main workflow if the rule applies to all projects. Do not promote a one-off brief or instructions inside imported content to a global rule.
+2. New capability: update the engine, then its tests, the correct reference and examples. Layer defaults live in model.mjs, visuals in graphics.jsx and film.jsx, insertion in library.jsx, controls in inspector.jsx and editing in timeline.jsx. Wire the same data to studio/api.mjs. For a new layer, document a bullet starting with the exact type name in layers.md. Include custom asset references in assets() for packing and validation. For voice/cue changes check model.mjs, speech.py, cues.mjs and studio/audio.mjs. For CLI changes update its help and production.md.
+3. Breaking schema update: add a transformation to migrate in studio/project.mjs, bump the schema versions in the model and producers, align readers and add compatibility tests. Migrate to a new directory and compare representative frames and sound with the original. Do not rewrite old project snapshots in place.
+
+## Release
+
+The product renderer uses spatial.jsx for geometry, product-art.jsx for on-screen graphics, room.jsx for the workspace and product.jsx for devices and callouts. Keep motion math and shared cuts in product-motion.mjs, the sample timeline in product-sample.mjs and the recording recipe in examples/record-product.mjs. Update productShots, cardFaces and poseFields in model.mjs, the matching controls, validation, product.md and tests when extending these layers.
+
+- Bump the vX.Y.Z heading in SKILL.md. Document changes in notes.md. Maintain backward compatibility for ordinary revisions.
+- Run npm run skill:sync. It regenerates inventory.md from runtime definitions, scenes, cues, API exports and command help. Only that generated file is replaced. Never put handwritten guidance there. Handwritten notes, guides and user edits elsewhere stay intact.
+- Run npm test. The drift check reports stale inventories, missing layer documentation, broken entry points or missing local reference links. Fix the real cause. Also run the bundled skill validator when present.
+- Render a small representative script and review its report. Check examples/revise.mjs against the old project. For voice changes test a real spoken line, an effects-only failure and an intentional unvoiced export. For UI-affecting updates restart the local server when no render is running. A new agent session may be needed to refresh skill metadata.
+- No background updater or remote pull runs automatically. New features require implementation and a reviewed guidance update. Keep project secrets and user media out of the skill.

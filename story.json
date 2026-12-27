@@ -1,0 +1,90 @@
+{
+    "accent":  "#2338cb",
+    "scenes":  [
+                   {
+                       "layout":  "Inbox",
+                       "title":  "Meet Nova",
+                       "question":  "Where is my parcel?",
+                       "reply":  "Let me check that for you.",
+                       "line":  "A helpful reply starts with a simple question.",
+                       "nodes":  [
+                                     "Orders",
+                                     "Tracking",
+                                     "Support",
+                                     "Router",
+                                     "Access",
+                                     "History"
+                                 ],
+                       "seconds":  4,
+                       "voice":  "nova-1.wav"
+                   },
+                   {
+                       "layout":  "Map",
+                       "title":  "Find the facts",
+                       "question":  "Where is my parcel?",
+                       "reply":  "Order 204 is in transit.",
+                       "line":  "Nova checks three sources before answering.",
+                       "nodes":  [
+                                     "Orders",
+                                     "Tracking",
+                                     "Support",
+                                     "Router",
+                                     "Access",
+                                     "History"
+                                 ],
+                       "seconds":  4,
+                       "voice":  "nova-2.wav"
+                   },
+                   {
+                       "layout":  "Traffic",
+                       "title":  "Rush hour",
+                       "question":  "Can you track mine?",
+                       "reply":  "Checking your delivery…",
+                       "line":  "Now imagine a hundred people asking at once.",
+                       "nodes":  [
+                                     "Orders",
+                                     "Tracking",
+                                     "Support",
+                                     "Router",
+                                     "Access",
+                                     "History"
+                                 ],
+                       "seconds":  4,
+                       "voice":  "nova-3.wav"
+                   },
+                   {
+                       "layout":  "Map",
+                       "title":  "Route each request",
+                       "question":  "Track order 204",
+                       "reply":  "Courier update received.",
+                       "line":  "A router sends each request to the right tool.",
+                       "nodes":  [
+                                     "Orders",
+                                     "Tracking",
+                                     "Support",
+                                     "Router",
+                                     "Access",
+                                     "History"
+                                 ],
+                       "seconds":  4,
+                       "voice":  "nova-4.wav"
+                   },
+                   {
+                       "layout":  "Result",
+                       "title":  "Delivery confirmed",
+                       "question":  "When will it arrive?",
+                       "reply":  "Today, between two and four.",
+                       "line":  "And you get an answer you can use.",
+                       "nodes":  [
+                                     "Orders",
+                                     "Tracking",
+                                     "Support",
+                                     "Router",
+                                     "Access",
+                                     "History"
+                                 ],
+                       "seconds":  4,
+                       "voice":  "nova-5.wav"
+                   }
+               ]
+}
