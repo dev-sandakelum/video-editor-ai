@@ -9,6 +9,7 @@ export const blank = {
   layers: [],
 }
 export function voiceClips(project) {
+  if (project.mix?.Voice === 0) return []
   return project.layers.filter(
     (l) =>
       ['Video', 'Audio'].includes(l.type) &&
@@ -25,8 +26,41 @@ export const round = (t) => Math.round(t * 30) / 30
 export const clamp = (x) => Math.min(1, Math.max(0, x))
 export const fields = ['x', 'y', 'scale', 'angle', 'opacity', 'blur']
 export const spatialFields = [...fields, 'yaw', 'pitch', 'depth']
+const boxFields = [...fields, 'width', 'height']
+const tileFields = [...boxFields, 'radius']
+const controlFields = [...fields, 'hot']
+export const controlGlyphs = [
+  'Arrow',
+  'Horizontal',
+  'Vertical',
+  'Mic',
+  'VideoOff',
+  'MessageCircle',
+  'MonitorUp',
+  'LayoutGrid',
+  'PhoneOff',
+  'AudioLines',
+  'Music',
+  'House',
+  'Aperture',
+  'Compass',
+  'Signal',
+  'Settings',
+  'Headphones',
+  'Smile',
+  'Radio',
+  'Camera',
+]
 export const poseFields = (l) =>
-  ['Product3D', 'Card3D'].includes(l.type) ? spatialFields : fields
+  l.type === 'Tile'
+    ? tileFields
+    : l.type === 'Control'
+      ? controlFields
+      : l.type === 'Box'
+        ? boxFields
+        : ['Product3D', 'Card3D'].includes(l.type)
+          ? spatialFields
+          : fields
 export const productShots = ['Desktop', 'Phone', 'Gallery', 'Desk', 'Outro']
 export const cardFaces = ['Pass', 'Photo', 'Message', 'Button']
 const spatial = {
@@ -38,6 +72,64 @@ const spatial = {
   cycle: 0,
 }
 export const presets = {
+  Control: {
+    text: 'UI control',
+    glyph: 'Arrow',
+    width: 72,
+    color: '#101017',
+    accent: '#648bff',
+    hot: 0,
+  },
+  Tile: {
+    text: 'Flex tile',
+    width: 580,
+    height: 420,
+    radius: 60,
+    fill: '#202027',
+    shade: 0,
+    panX: 50,
+    panY: 50,
+  },
+  Dashboard: {
+    text: 'Dashboard',
+    width: 1080,
+    y: 960,
+    duration: 15,
+    radius: 0,
+    mode: 'Showcase',
+    rows: 3,
+    columns: 3,
+    phase: 0,
+    cycle: 0,
+    color: '#dfe1ef',
+    tilt: 18,
+    zoom: 1.08,
+    gap: 12,
+  },
+  Flow: {
+    art: 'flow-portrait.png',
+    text: '',
+    width: 1080,
+    y: 960,
+    size: 42,
+    color: '#dce3f5',
+    screen: true,
+    duration: 5,
+    radius: 0,
+  },
+  Vector: {
+    text: 'learn',
+    width: 420,
+    size: 138,
+    color: '#07070a',
+    radius: 0,
+    pivotX: 50,
+    pivotY: 50,
+    loop: 'Still',
+    amount: 5,
+    period: 2,
+    phase: 0,
+  },
   Product3D: {
     ...spatial,
     shot: 'Desktop',
@@ -266,6 +358,11 @@ export const screen = (l) =>
 export const sound = (name, start, gain) =>
   layer('Audio', start, cue(name, start, gain))
 export const graphicTypes = [
+  'Control',
+  'Tile',
+  'Dashboard',
+  'Flow',
+  'Vector',
   'Product3D',
   'Card3D',
   'Pointer',
@@ -296,25 +393,75 @@ export const quickSounds = {
   Counter: 'click',
   Glow: 'stamp',
 }
+
+export const musicMax = (project) => clamp(project.mix?.Bed ?? 0.3)
+export function musicClips(project) {
+  return project.layers.filter((l) => l.type === 'Audio' && l.bus === 'Bed')
+}
+export function setMusicSource(project, src, text, { id, max } = {}) {
+  const beds = musicClips(project)
+  if (!id && beds.length > 1) throw Error('Select a music clip to replace')
+  const old = id ? beds.find((l) => l.id === id) : beds[0]
+  if (id && !old) throw Error('Unknown music clip')
+  if (max !== undefined && (!Number.isFinite(max) || max < 0 || max > 1))
+    throw Error('Music maximum must be between 0 and 1')
+  const clip = old
+    ? { ...old, src, text, offset: 0 }
+    : layer('Audio', 0, { src, text, bus: 'Bed', duration: project.seconds })
+  return {
+    ...project,
+    mix: { ...project.mix, Bed: max ?? musicMax(project) },
+    layers: old
+      ? project.layers.map((l) => (l === old ? clip : l))
+      : [...project.layers, clip],
+  }
+}
+
+export function voiceSources(project) {
+  if (!project.layers.some((l) => !l.hidden && l.bus === 'Bed')) return []
+  return [...new Set(voiceClips(project).map((l) => l.src))].sort()
+}
+export function voiceWindows(project, activity = {}) {
+  return voiceClips(project).flatMap((l) => {
+    const spans = activity[l.src]
+    if (!Array.isArray(spans)) return [l]
+    const offset = l.offset ?? 0
+    return spans.flatMap(([a, b]) => {
+      const left = Math.max(0, a - offset),
+        right = Math.min(l.duration, b - offset)
+      return right > left
+        ? [{ start: l.start + left, duration: right - left }]
+        : []
+    })
+  })
+}
+const smooth = (x) => x * x * (3 - 2 * x)
 export function volumeAt(l, f, mix = {}, voices = []) {
   const t = f / 30
-  let gain = (mix[l.bus || 'Media'] ?? 1) * (l.volume ?? 1)
+  const music = l.bus === 'Bed'
+  let gain = music
+    ? musicMax({ mix }) * clamp(l.volume ?? 1)
+    : (mix[l.bus || 'Media'] ?? 1) * (l.volume ?? 1)
   if (l.fadeIn) gain *= clamp(t / l.fadeIn)
   if (l.fadeOut) gain *= clamp((l.duration - t) / l.fadeOut)
-  if (l.duck && l.bus !== 'Voice') {
+  if (music || (l.duck && l.bus !== 'Voice')) {
     const time = l.start + t
     const depth = voices.reduce(
       (v, q) =>
         Math.max(
           v,
           Math.min(
-            clamp((time - q.start + 0.15) / 0.15),
-            clamp((q.start + q.duration + 0.32 - time) / 0.32),
+            music
+              ? clamp((time - q.start + 0.25) / 0.22)
+              : clamp((time - q.start + 0.15) / 0.15),
+            music
+              ? clamp((q.start + q.duration + 0.6 - time) / 0.5)
+              : clamp((q.start + q.duration + 0.32 - time) / 0.32),
           ),
         ),
       0,
     )
-    gain *= 1 - 0.74 * depth
+    gain *= 1 - 0.74 * (music ? smooth(depth) : depth)
   }
   return clamp(gain)
 }

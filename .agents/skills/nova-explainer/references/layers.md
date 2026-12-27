@@ -10,12 +10,20 @@ Keyframes are clip-relative seconds. Use keys:[{t:.5,x:540,y:910,scale:1.1,angle
 
 ## Type reference
 
+- Dashboard: animates a screenshot in art, a panel array in satellites or the sample charts. Choose Showcase, Tour, Ribbon, Tunnel, Apps, Connect or Folder. See [Dashboard motion](../../nova-dashboard-motion/SKILL.md) for regions and focus order.
+
+- Flow: the supplied FlowLoader portrait outro with animated waves, orbit light and no default caption. Use layer('Flow', endTime-5) as the last visual for a fixed duration. Defaults to a pinned five-second full-frame shot with a two-second reveal. The editor and API use the shared mark when public/flow-portrait.png is absent. Set art to an approved portrait, leaving text empty unless a closing line is requested. For a flexible runtime, import withFlowEnding from studio/api.mjs and call it once on the project. It overlaps the previous project by 0.4 seconds and schedules up to four cues (sweep, notify, sweep, stamp), omitting cues that would overrun. For a five-second ending within a 180-second film, pass seconds 175.4 and finish speech and captions before 175. Avoid applying the helper twice. See withFlowEnding(vectorShowcase()). Include the portrait only in work intended to carry this branding.
+
+- Vector: independent SVG image in art or editable single-line SVG word in text. The inspector controls pivotX, pivotY, loop, period, amount and phase. See [Nova SVG motion](../../nova-svg-motion/SKILL.md) for original drawing, keyframes and individual exports.
+
 - Product3D: a perspective set with shot Desktop, Phone, Gallery, Desk or Outro. See [Product motion](product.md) for framing, texture slots, shot timing, phase, motion, environment and details. Use Slide or Iris on incoming shots with a 0.4 s overlap.
 - Card3D: a separate beveled panel. Choose face Pass, Photo, Message or Button. Set text, color, width and optional art for the full face. The extra keyable channels are yaw, pitch and depth, shared with Product3D.
 - Pointer: x and y track the pointer tip. Set text for a name tag or use an empty string. clickAt in clip seconds animates a press and ripple. Add sound('click',start+clickAt,.28) independently.
 
-- Text: use a short meaningful phrase. Type progressively reveals characters. For long copy split the idea across beats.
-- Box: height and width create a rectangle. Set radius to half the width and height for a circle. A thin Box rotated with angle can make a rule or connector.
+- Text: use a short meaningful phrase. Type progressively reveals characters. For long copy split the idea across beats. Inspector → Typography sets tracking in pixels, weight and an optional gradient from color to endColor.
+- Tile: key width, height and radius. Optional art fills the rectangle with cover cropping. Set panX and panY from 0 to 100 and shade from 0 to 1. See [Interface motion](interface.md).
+- Control: choose a glyph from inventory.md. Key hot from 0 to 1 to blend color and accent. Aperture opens in multiple colors. Arrow uses the tip as its anchor. Horizontal and Vertical center on the resize edge.
+- Box: height and width create a rectangle. Both dimensions accept positive keyframe values. To grow from a fixed left edge, key x to left + width/2 on the same frames. Set radius to half the width and height for a circle. A thin Box rotated with angle can make a rule or connector.
 - Bubble: styled text with padding. Pair incoming pale bubbles and outgoing blue bubbles or animate individually. Use Chat for automatic typing and scrolling.
 - Caption: text plus times in relative seconds for each whitespace token, group 1–6, highlight chip background, accent active ink. Untimed captions distribute evenly. By default captions are pinned. Use exact narration text when possible.
 - Icon: icon selects the glyph. art replaces it with a public image. Background is fill. Set width and radius for round or rectangular badges.
@@ -32,8 +40,8 @@ Keyframes are clip-relative seconds. Use keys:[{t:.5,x:540,y:910,scale:1.1,angle
 - Camera: key center x/y, scale, angle and blur. At rest use 540,960 and scale 1. Overlapping cameras use the last active one. It affects the whole unpinned stage. Set keys:[] for a stationary lens. Include a return key or cut deliberately at the end.
 - Image: use src from public. fit Natural preserves intrinsic proportions, Cover crops and Contain fits in width × height. panX and panY set object position in percent. Use scale/position keys for movement.
 - Video: same frame settings as Image. offset is trim from source start. Use duration for the selected range. Assign bus and volume, or volume:0 when replacing its soundtrack. Encode cuts to physical files only if needed.
-- Audio: src, offset, duration, volume, bus, fadeIn, fadeOut and duck. Preserve transcript for a narrated clip. See voice.md.
+- Audio: src, offset, duration, volume, bus, fadeIn, fadeOut and duck. Use Bed for music. Ducking is automatic on Bed and the project maximum lives in mix.Bed. Preserve transcript for a narrated clip. See voice.md.
 
 ## Scene API
 
-scene(index, at, withSound=true, withVoice=true) returns editable layers. Scene order and durations are in inventory.md. The default sample includes recorded lines. For a new topic use scene(index, at, true, false), remove the old Caption layers and replace the example copy, images and sound timings before adding new narration. WithVoice enables the sample voice independently of effects. showcase() is all six scenes. Extend specific behavior in graphics.jsx or film.jsx with deterministic frame-based motion; follow upgrade.md.
+scene(index, at, withSound=true, withVoice=true, recordings=[]) returns editable layers. showcase(recordings) joins all six scenes. Each recordings[index] holds private Voice and Caption layers with scene-relative times. Without supplied clips, scenes use their own sample captions and optional effects. Replace example copy and timing for new work. Scene order and durations are in inventory.md.

@@ -1,3 +1,14 @@
+import { flowArt } from './studio/flow-ending.mjs'
+import { analyzeVoices } from './studio/voice-activity.mjs'
+import { voiceSources } from './model.mjs'
+import {
+  audioMode,
+  setAudioMode,
+  requireSpeechGeneration,
+} from './studio/audio-mode.mjs'
+import { assetKind, validScope, belongsTo } from './asset-refs.mjs'
+import { assetPath, listAssets, privateFolder } from './studio/asset-store.mjs'
+import { shareAsset, renderAssets } from './studio/asset-library.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import { pipeline } from 'node:stream/promises'
@@ -10,9 +21,13 @@ const bundle = await build({
   entryPoints: ['editor.jsx'],
   bundle: true,
   write: false,
-  define: { 'process.env.NODE_ENV': '"production"' },
+  define: {
+    __NOVA_FLOW_ART__: JSON.stringify(flowArt),
+    'process.env.NODE_ENV': '"production"',
+  },
 })
-const host = '127.0.0.1:4173'
+const port = Number(process.env.NOVA_PORT || 4173)
+const host = '127.0.0.1:' + port
 fs.mkdirSync('out', { recursive: true })
 let job = {}
 http
@@ -29,34 +44,53 @@ http
       if (url === '/') {
         res.setHeader('Content-Type', 'text/html')
         return res.end(
-          '<!doctype html><meta charset=utf-8><title>Nova • Film editor</title><link rel=stylesheet href=/editor.css><div id=root></div><script src=/app.js></script>',
+          '<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nova • Film editor</title><link rel=stylesheet href=/editor.css><div id=root></div><script src=/app.js></script>',
         )
       }
       if (url === '/app.js') {
         res.setHeader('Content-Type', 'text/javascript')
         return res.end(bundle.outputFiles[0].contents)
       }
-      if (url === '/status') return res.end(JSON.stringify(job))
-      if (url === '/assets')
-        return res.end(
-          JSON.stringify(
-            fs
-              .readdirSync('public')
-              .filter((x) =>
-                /^[\w-]+\.(mp4|webm|mov|wav|mp3|m4a|ogg|png|jpg|jpeg|webp|gif)$/i.test(
-                  x,
-                ),
-              ),
-          ),
-        )
+      if (url === '/status')
+        return res.end(JSON.stringify({ ...job, audioMode: audioMode() }))
+      if (
+        (url.startsWith('/private/') || url === '/assets') &&
+        req.headers['sec-fetch-site'] === 'cross-site'
+      ) {
+        res.writeHead(403)
+        return res.end()
+      }
+      const scope = req.headers['x-nova-project']
+      if (scope != null && !validScope(scope))
+        throw Error('Invalid project scope')
+      if (url === '/assets') return res.end(JSON.stringify(listAssets(scope)))
       if (req.method === 'POST') {
         if (
-          /^\/upload\.(mp4|webm|mov|wav|mp3|m4a|ogg|png|jpg|jpeg|webp|gif)$/.test(
+          /^\/upload\.(mp4|webm|mov|wav|mp3|m4a|ogg|png|jpg|jpeg|webp|gif|svg)$/.test(
             url,
           )
         ) {
-          const name = randomUUID() + url.slice(7)
-          await pipeline(req, fs.createWriteStream('public/' + name))
+          if (!scope) throw Error('Choose a project')
+          const bus = req.headers['x-nova-bus']
+          const prefix =
+            bus === 'Voice'
+              ? 'voice'
+              : bus === 'Bed'
+                ? 'bed'
+                : bus === 'Effects'
+                  ? 'fx'
+                  : 'asset'
+          const label = req.headers['x-nova-name'] || ''
+          const stem = /^[a-zA-Z0-9_-]{1,44}$/.test(label) ? label + '-' : ''
+          const name =
+            privateFolder(scope) +
+            '/' +
+            prefix +
+            '-' +
+            stem +
+            randomUUID() +
+            url.slice(7)
+          await pipeline(req, fs.createWriteStream(name, { flags: 'wx' }))
           return res.end(name)
         }
         let data = ''
@@ -66,8 +100,23 @@ http
           if (data.length > 5000000) throw Error('Project too large')
         }
         const project = JSON.parse(data)
+        if (url === '/audio-mode') return res.end(setAudioMode(project.mode))
+        if (url === '/voice-activity') {
+          if (!scope || !Array.isArray(project.sources))
+            throw Error('Invalid voice sources')
+          return res.end(
+            JSON.stringify(await analyzeVoices(project.sources, scope)),
+          )
+        }
+        if (url === '/speak') requireSpeechGeneration()
+        if (url === '/share') {
+          if (!scope || project.data?.assetScope !== scope)
+            throw Error('Select a project layer')
+          return res.end(shareAsset(project.data, project.id))
+        }
         if (url === '/motion') {
-          const name = randomUUID() + '.mp4'
+          if (!scope) throw Error('Choose a project')
+          const name = privateFolder(scope) + '/asset-' + randomUUID() + '.mp4'
           const child = spawn(
             process.execPath,
             [
@@ -75,7 +124,7 @@ http
               'render',
               'motion',
               '-o',
-              'public/' + name,
+              name,
               '--fps',
               '30',
               '--workers',
@@ -95,9 +144,17 @@ http
         }
         if (['speak', 'whisper', 'cut'].includes(url.slice(1))) {
           const action = url.slice(1)
-          if (action !== 'speak' && !/^[\w-]+\.[a-z0-9]+$/i.test(project.src))
+          if (!scope) throw Error('Choose a project')
+          if (action !== 'speak' && !assetKind(project.src, scope))
             throw Error('Invalid media')
-          const name = randomUUID() + (action === 'cut' ? '.mp4' : '.mp3')
+          const source =
+            action === 'speak' ? null : assetPath(project.src, scope)
+          const name =
+            privateFolder(scope) +
+            '/' +
+            (action === 'speak' ? 'voice-' : 'asset-') +
+            randomUUID() +
+            (action === 'cut' ? '.mp4' : '.mp3')
           const bin =
             action === 'cut'
               ? '.cache/tools/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe'
@@ -111,7 +168,7 @@ http
                   '-ss',
                   String(+project.offset),
                   '-i',
-                  'public/' + project.src,
+                  source,
                   '-t',
                   String(+project.duration),
                   '-map',
@@ -122,9 +179,9 @@ http
                   'libx264',
                   '-c:a',
                   'aac',
-                  'public/' + name,
+                  name,
                 ]
-              : ['speech.py', action, 'public/' + name]
+              : ['speech.py', action, name]
           const result = await new Promise((resolve, reject) => {
             const child = spawn(bin, args, { windowsHide: true })
             let out = '',
@@ -133,7 +190,11 @@ http
             child.stderr.on('data', (d) => (err += d))
             child.on('error', reject)
             child.stdin.on('error', () => {})
-            child.stdin.end(data)
+            child.stdin.end(
+              action === 'whisper'
+                ? JSON.stringify({ ...project, file: source })
+                : data,
+            )
             child.on('close', (code) =>
               code
                 ? reject(Error((err || out).trim().slice(-120)))
@@ -145,9 +206,8 @@ http
         if (
           !Array.isArray(project.layers) ||
           !(project.seconds >= 1) ||
-          project.layers.some(
-            (l) => l.src && !/^[\w-]+\.[a-z0-9]+$/i.test(l.src),
-          )
+          (project.assetScope != null && !validScope(project.assetScope)) ||
+          project.layers.some((l) => !belongsTo(l, project.assetScope))
         )
           throw Error('Invalid project')
         if (url === '/save') {
@@ -157,8 +217,22 @@ http
         }
         if (url === '/render' && !job.busy) {
           const base = 'out/film-' + Date.now()
-          fs.writeFileSync(base + '.json', JSON.stringify({ project }))
           job = { busy: true }
+          let stage
+          try {
+            const voiceActivity = await analyzeVoices(
+              voiceSources(project),
+              project.assetScope,
+            )
+            fs.writeFileSync(
+              base + '.json',
+              JSON.stringify({ project, voiceActivity }),
+            )
+            stage = renderAssets(project)
+          } catch (error) {
+            job = {}
+            throw error
+          }
           const proc = spawn(
             process.execPath,
             [
@@ -171,9 +245,11 @@ http
               '--browser-executable=C:/Program Files/Google/Chrome/Application/chrome.exe',
               '--concurrency=3',
               '--crf=16',
+              ...stage.flags,
             ],
             { windowsHide: true },
           )
+          proc.once('close', () => stage.dispose())
           proc.stdout.on(
             'data',
             (d) =>
@@ -196,8 +272,8 @@ http
         url === '/editor.css' ||
         /^\/out\/film-\d+\.mp4$/.test(url)
           ? url.slice(1)
-          : /^\/[\w-]+\.[a-z0-9]+$/i.test(url)
-            ? 'public' + url
+          : assetKind(url.slice(1), url.split('/')[2])
+            ? assetPath(url.slice(1), url.split('/')[2])
             : ''
       if (!file || !fs.existsSync(file)) {
         res.writeHead(404)
@@ -212,18 +288,31 @@ http
           'Content-Range',
           'bytes ' + start + '-' + end + '/' + size,
         )
-      const ext = file.split('.').pop()
+      const ext = file.split('.').pop().toLowerCase()
+      if (ext === 'svg') {
+        res.setHeader(
+          'Content-Security-Policy',
+          "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+        )
+        res.setHeader('X-Content-Type-Options', 'nosniff')
+      }
       res.writeHead(range ? 206 : 200, {
         'Cache-Control': 'no-store',
         'Content-Type':
           {
             css: 'text/css',
+            svg: 'image/svg+xml',
             mp4: 'video/mp4',
             webm: 'video/webm',
             wav: 'audio/wav',
             mp3: 'audio/mpeg',
             m4a: 'audio/mp4',
             jpg: 'image/jpeg',
+            jpeg: 'image/jpeg',
+            webp: 'image/webp',
+            gif: 'image/gif',
+            ogg: 'audio/ogg',
+            mov: 'video/quicktime',
             png: 'image/png',
           }[ext] || 'application/octet-stream',
         'Accept-Ranges': 'bytes',
@@ -231,8 +320,8 @@ http
       })
       fs.createReadStream(file, { start, end }).pipe(res)
     } catch (e) {
-      res.writeHead(400)
+      res.writeHead(e.code === 'ENOENT' ? 404 : 400)
       res.end(e.message)
     }
   })
-  .listen(4173, '127.0.0.1', () => console.log('http://' + host))
+  .listen(port, '127.0.0.1', () => console.log('http://' + host))

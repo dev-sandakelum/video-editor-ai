@@ -1,0 +1,302 @@
+[
+  {
+    "name": "tower-1",
+    "box": [
+      160,
+      144,
+      161,
+      230
+    ],
+    "art": "study-tower-1.svg",
+    "blur": 6,
+    "opacity": 0.72,
+    "loop": "Float",
+    "amount": 5,
+    "phase": 0,
+    "period": 6
+  },
+  {
+    "name": "tower-2",
+    "box": [
+      280,
+      69,
+      134,
+      296
+    ],
+    "art": "study-tower-2.svg",
+    "blur": 6,
+    "opacity": 0.72,
+    "loop": "Float",
+    "amount": 5,
+    "phase": 0.19,
+    "period": 7
+  },
+  {
+    "name": "tower-3",
+    "box": [
+      397,
+      195,
+      126,
+      189
+    ],
+    "art": "study-tower-3.svg",
+    "blur": 6,
+    "opacity": 0.72,
+    "loop": "Float",
+    "amount": 5,
+    "phase": 0.38,
+    "period": 8
+  },
+  {
+    "name": "tower-4",
+    "box": [
+      484,
+      18,
+      168,
+      369
+    ],
+    "art": "study-tower-4.svg",
+    "blur": 6,
+    "opacity": 0.72,
+    "loop": "Float",
+    "amount": 5,
+    "phase": 0.5700000000000001,
+    "period": 9
+  },
+  {
+    "name": "tower-5",
+    "box": [
+      638,
+      146,
+      115,
+      225
+    ],
+    "art": "study-tower-5.svg",
+    "blur": 6,
+    "opacity": 0.72,
+    "loop": "Float",
+    "amount": 5,
+    "phase": 0.76,
+    "period": 10
+  },
+  {
+    "name": "distant-reader",
+    "box": [
+      380,
+      119,
+      188,
+      264
+    ],
+    "art": "study-distant-reader.svg",
+    "blur": 7,
+    "opacity": 0.55,
+    "loop": "Breathe",
+    "amount": 2,
+    "period": 4
+  },
+  {
+    "name": "left-shadow",
+    "box": [
+      18,
+      536,
+      490,
+      80
+    ],
+    "art": "study-left-shadow.svg"
+  },
+  {
+    "name": "right-shadow",
+    "box": [
+      483,
+      495,
+      509,
+      90
+    ],
+    "art": "study-right-shadow.svg"
+  },
+  {
+    "name": "right-knee",
+    "box": [
+      594,
+      329,
+      405,
+      228
+    ],
+    "art": "study-right-knee.svg"
+  },
+  {
+    "name": "right-hoodie",
+    "box": [
+      484,
+      215,
+      384,
+      296
+    ],
+    "art": "study-right-hoodie.svg",
+    "loop": "Breathe",
+    "amount": 1.5,
+    "period": 3.4,
+    "pivotY": 89
+  },
+  {
+    "name": "right-head",
+    "box": [
+      621,
+      94,
+      232,
+      229
+    ],
+    "art": "study-right-head.svg",
+    "loop": "Nod",
+    "amount": 4,
+    "period": 3.45,
+    "phase": 0.14,
+    "pivotX": 31,
+    "pivotY": 78
+  },
+  {
+    "name": "right-sleeve",
+    "box": [
+      473,
+      359,
+      280,
+      159
+    ],
+    "art": "study-right-sleeve.svg",
+    "loop": "Tap",
+    "period": 0.52,
+    "amount": 3,
+    "pivotX": 16,
+    "pivotY": 66
+  },
+  {
+    "name": "right-laptop",
+    "box": [
+      648,
+      279,
+      258,
+      202
+    ],
+    "art": "study-right-laptop.svg",
+    "loop": "Nod",
+    "amount": 1.7,
+    "period": 3.9,
+    "pivotY": 90
+  },
+  {
+    "name": "right-leg",
+    "box": [
+      542,
+      374,
+      454,
+      194
+    ],
+    "art": "study-right-leg.svg"
+  },
+  {
+    "name": "left-hair",
+    "box": [
+      148,
+      132,
+      351,
+      337
+    ],
+    "art": "study-left-hair.svg",
+    "loop": "Nod",
+    "amount": 2,
+    "period": 4,
+    "pivotY": 45
+  },
+  {
+    "name": "left-shoe",
+    "box": [
+      20,
+      483,
+      245,
+      123
+    ],
+    "art": "study-left-shoe.svg"
+  },
+  {
+    "name": "left-legs",
+    "box": [
+      104,
+      417,
+      434,
+      199
+    ],
+    "art": "study-left-legs.svg"
+  },
+  {
+    "name": "left-sweater",
+    "box": [
+      162,
+      264,
+      362,
+      271
+    ],
+    "art": "study-left-sweater.svg",
+    "loop": "Breathe",
+    "amount": 1.65,
+    "period": 4,
+    "pivotY": 96
+  },
+  {
+    "name": "left-head",
+    "box": [
+      172,
+      133,
+      218,
+      226
+    ],
+    "art": "study-left-head.svg",
+    "loop": "Nod",
+    "amount": 4,
+    "period": 4,
+    "pivotX": 59,
+    "pivotY": 84
+  },
+  {
+    "name": "left-laptop",
+    "box": [
+      1,
+      348,
+      336,
+      192
+    ],
+    "art": "study-left-laptop.svg",
+    "loop": "Nod",
+    "period": 5,
+    "amount": 1.3,
+    "pivotY": 90
+  },
+  {
+    "name": "left-arm",
+    "box": [
+      168,
+      406,
+      359,
+      132
+    ],
+    "art": "study-left-arm.svg",
+    "loop": "Tap",
+    "amount": 2.8,
+    "period": 0.42,
+    "phase": 0.4,
+    "pivotX": 85,
+    "pivotY": 52
+  },
+  {
+    "name": "spark",
+    "box": [
+      0,
+      0,
+      80,
+      92
+    ],
+    "art": "study-spark.svg",
+    "loop": "Breathe",
+    "amount": 21,
+    "period": 1.5
+  }
+]

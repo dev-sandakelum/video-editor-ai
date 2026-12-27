@@ -1,6 +1,10 @@
-import fs from 'node:fs'
+import { assetPath } from './asset-store.mjs'
+import { validScope, assetKind } from '../asset-refs.mjs'
+import { panels, modes } from '../dashboard.mjs'
+import { loops } from '../vector-motion.mjs'
 import {
   presets,
+  controlGlyphs,
   layer,
   voiceClips,
   poseFields,
@@ -47,6 +51,15 @@ export function validate(p, { noVoice = false } = {}) {
     Number.isFinite(p.seconds) && p.seconds >= 1 && p.layers.length,
     'Timeline needs clips and a length of at least 1 second',
   )
+  check(
+    p.assetScope == null || validScope(p.assetScope),
+    'Invalid project asset scope',
+  )
+  if (p.mix?.Bed !== undefined)
+    check(
+      Number.isFinite(p.mix.Bed) && p.mix.Bed >= 0 && p.mix.Bed <= 1,
+      'Invalid music maximum',
+    )
   const seen = new Set()
   for (const l of p.layers) {
     const label = l.id + ' (' + l.type + ')'
@@ -54,6 +67,63 @@ export function validate(p, { noVoice = false } = {}) {
     seen.add(l.id)
     check(Object.hasOwn(presets, l.type), 'Unknown layer ' + label)
     const fields = poseFields(l)
+    if (l.type === 'Dashboard') {
+      check(
+        modes.includes(l.mode) &&
+          [l.rows, l.columns].every(
+            (n) => Number.isInteger(n) && n >= 1 && n <= 6,
+          ) &&
+          [l.zoom, l.speed, l.width].every(
+            (n) => Number.isFinite(n) && n > 0,
+          ) &&
+          [l.phase, l.cycle, l.gap, l.tilt].every(Number.isFinite) &&
+          l.cycle >= 0 &&
+          l.gap >= 0,
+        'Invalid dashboard settings',
+      )
+      const list = panels(l)
+      check(
+        Array.isArray(list) &&
+          list.length <= 36 &&
+          list.every(
+            (r) =>
+              Array.isArray(r) &&
+              r.length === 4 &&
+              r.every(Number.isFinite) &&
+              r[0] >= 0 &&
+              r[1] >= 0 &&
+              r[2] > 0 &&
+              r[3] > 0 &&
+              r[0] + r[2] <= 1.000001 &&
+              r[1] + r[3] <= 1.000001,
+          ),
+        'Invalid dashboard crop',
+      )
+      if (l.order)
+        check(
+          Array.isArray(l.order) &&
+            l.order.every(
+              (i) => Number.isInteger(i) && i >= 0 && i < list.length,
+            ),
+          'Invalid dashboard order',
+        )
+    }
+    if (l.type === 'Flow') check(l.art, 'Missing Flow portrait ' + label)
+    if (l.type === 'Vector') {
+      check(
+        loops.includes(l.loop) &&
+          [l.width, l.size, l.period].every(
+            (x) => Number.isFinite(x) && x > 0,
+          ) &&
+          [l.pivotX, l.pivotY, l.amount].every(
+            (x) => Number.isFinite(x) && x >= 0 && x <= 100,
+          ) &&
+          (l.loop !== 'Breathe' || l.amount < 100) &&
+          Number.isFinite(l.phase) &&
+          (!l.art || /\.svg$/i.test(l.art)),
+        'Invalid SVG motion or asset ' + label,
+      )
+    }
     if (l.type === 'Product3D' || l.type === 'Card3D') {
       check(
         l.type === 'Product3D'
@@ -83,6 +153,41 @@ export function validate(p, { noVoice = false } = {}) {
         'Depth too close to lens ' + label,
       )
     }
+    if (l.type === 'Control')
+      check(
+        controlGlyphs.includes(l.glyph) &&
+          [l, ...(Array.isArray(l.keys) ? l.keys : [])].every(
+            (k) =>
+              k.hot === undefined ||
+              (Number.isFinite(k.hot) && k.hot >= 0 && k.hot <= 1),
+          ),
+        'Invalid control ' + label,
+      )
+    if (l.type === 'Tile')
+      check(
+        [l, ...(Array.isArray(l.keys) ? l.keys : [])].every(
+          (k) =>
+            k.radius === undefined ||
+            (Number.isFinite(k.radius) && k.radius >= 0),
+        ) &&
+          [l.panX, l.panY].every(
+            (v) => Number.isFinite(v) && v >= 0 && v <= 100,
+          ) &&
+          Number.isFinite(l.shade) &&
+          l.shade >= 0 &&
+          l.shade <= 1 &&
+          (!l.art || /\.(png|jpe?g|webp|gif|svg)$/i.test(l.art)),
+        'Invalid tile ' + label,
+      )
+    if (l.type === 'Box' || l.type === 'Tile')
+      check(
+        [l, ...(Array.isArray(l.keys) ? l.keys : [])].every((k) =>
+          ['width', 'height'].every(
+            (f) => k[f] == null || (Number.isFinite(k[f]) && k[f] > 0),
+          ),
+        ),
+        'Invalid box dimensions ' + label,
+      )
     if (l.type === 'Pointer')
       check(Number.isFinite(l.clickAt), 'Invalid pointer click ' + label)
     check(
@@ -140,13 +245,17 @@ export function validate(p, { noVoice = false } = {}) {
       )
   }
   const media = assets(p)
-  for (const src of media)
+  for (const src of media) {
     check(
-      typeof src === 'string' &&
-        /^[\w-]+\.[a-z0-9]+$/i.test(src) &&
-        fs.existsSync('public/' + src),
-      'Missing or invalid public asset ' + src,
+      assetKind(src, p.assetScope),
+      'Missing or invalid public or private asset ' + src,
     )
+    try {
+      assetPath(src, p.assetScope)
+    } catch {
+      throw Error('Missing or invalid public or private asset ' + src)
+    }
+  }
   const voices = voiceClips(p)
   check(
     noVoice || voices.length,

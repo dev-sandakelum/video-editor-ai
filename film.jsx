@@ -1,4 +1,8 @@
+import { Control, Tile } from './controls'
 import React from 'react'
+import { Flow } from './flow'
+import { Dashboard } from './dashboard-view'
+import { vectorPose, wordStyle } from './vector-motion.mjs'
 import {
   AbsoluteFill,
   Sequence,
@@ -15,7 +19,7 @@ import {
   screen,
   cameraAt,
   volumeAt,
-  voiceClips,
+  voiceWindows,
 } from './model.mjs'
 import { drawings, Drawing, Glyph, Counter } from './graphics'
 import { Product, Card, Pointer } from './product'
@@ -61,7 +65,14 @@ function Item({ l, edit, mix, voices }) {
     volume: (frame) => volumeAt(l, frame, mix, voices),
     trimBefore: Math.round(l.offset * 30),
   }
-  if (l.type === 'Audio') return <Audio {...media} />
+  if (l.type === 'Audio')
+    return (
+      <Audio
+        {...media}
+        loop={l.bus === 'Bed'}
+        loopVolumeCurveBehavior="extend"
+      />
+    )
   const enter = l.effect,
     exit = l.exit || 'None'
   const zoom =
@@ -82,7 +93,7 @@ function Item({ l, edit, mix, voices }) {
     position: 'absolute',
     left: p.x,
     top: p.y,
-    width: l.width,
+    width: p.width ?? l.width,
     boxSizing: 'border-box',
     fontFamily: 'Segoe UI, sans-serif',
     fontSize: l.size,
@@ -136,7 +147,47 @@ function Item({ l, edit, mix, voices }) {
     borderRadius: l.radius,
   }
   let content
-  if (src)
+  if (l.type === 'Control') content = <Control l={l} p={p} />
+  else if (l.type === 'Tile') {
+    style.borderRadius = p.radius
+    content = <Tile l={l} p={p} />
+  } else if (l.type === 'Dashboard') content = <Dashboard l={l} t={t} />
+  else if (l.type === 'Flow') content = <Flow l={l} t={t} />
+  else if (l.type === 'Vector') {
+    const motion = vectorPose(l, t)
+    style.transformOrigin = l.pivotX + '% ' + l.pivotY + '%'
+    content = (
+      <div
+        style={{
+          transformOrigin: style.transformOrigin,
+          opacity: motion.opacity,
+          transform:
+            'translateY(' +
+            motion.y +
+            'px) rotate(' +
+            motion.angle +
+            'deg) scale(' +
+            motion.scale +
+            ')',
+        }}
+      >
+        {l.art ? (
+          <Img
+            src={staticFile(l.art)}
+            style={{ width: '100%', display: 'block' }}
+          />
+        ) : (
+          <svg
+            width={l.width}
+            height={l.size * 1.25}
+            style={{ display: 'block', overflow: 'visible' }}
+          >
+            <text {...wordStyle(l)}>{l.text}</text>
+          </svg>
+        )}
+      </div>
+    )
+  } else if (src)
     content =
       l.type === 'Video' ? (
         <Video {...media} style={crop} />
@@ -144,7 +195,7 @@ function Item({ l, edit, mix, voices }) {
         <Img src={media.src} style={crop} />
       )
   else if (focus || edge || l.type === 'Box')
-    content = <div style={{ height: l.height }} />
+    content = <div style={{ height: p.height ?? l.height }} />
   else if (l.type === 'Caption') content = <Captions l={l} t={t} />
   else if (l.type === 'Product3D') content = <Product l={l} p={p} t={t} />
   else if (l.type === 'Card3D') content = <Card l={l} p={p} t={t} />
@@ -172,16 +223,40 @@ function Item({ l, edit, mix, voices }) {
             ),
           )
         : l.text
+  if (l.type === 'Text') {
+    style.letterSpacing = l.tracking ?? 0
+    if (l.gradient)
+      content = (
+        <span
+          style={{
+            backgroundImage:
+              'linear-gradient(110deg,' +
+              l.color +
+              ',' +
+              (l.endColor || '#74b9ff') +
+              ')',
+            backgroundClip: 'text',
+            WebkitBackgroundClip: 'text',
+            color: 'transparent',
+          }}
+        >
+          {content}
+        </span>
+      )
+  }
   return (
     <div style={style} onPointerDown={(e) => edit?.drag(e, l)}>
       {content}
     </div>
   )
 }
-export function Film({ project, edit }) {
+export function Film({ project, edit, voiceActivity }) {
   const f = useCurrentFrame(),
     cam = cameraAt(project.layers, f)
-  const voices = voiceClips(project)
+  const voices = React.useMemo(
+    () => voiceWindows(project, voiceActivity),
+    [project, voiceActivity],
+  )
   const draw = (fixed) =>
     project.layers.map(
       (l) =>

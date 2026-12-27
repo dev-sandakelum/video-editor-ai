@@ -1,3 +1,4 @@
+import path from 'node:path'
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import * as api from './api.mjs'
@@ -33,10 +34,25 @@ const inventory =
       .join('\n'),
     '## Keyable fields',
     api.fields.join(', '),
+    'Box · ' + api.poseFields({ type: 'Box' }).join(', '),
+    '## Interface motion',
+    'Scenes (frames) · ' + JSON.stringify(api.interfaceScenes),
+    'Controls · ' + api.controlGlyphs.join(', '),
+    ...['Control', 'Tile'].map(
+      (type) => type + ' · ' + api.poseFields({ type }).join(', '),
+    ),
     '## Product motion',
+    'Dashboard modes · ' + api.modes.join(', '),
     'Shots · ' + api.productShots.join(', '),
     'Card faces · ' + api.cardFaces.join(', '),
     'Spatial keys · ' + api.spatialFields.join(', '),
+    '## Motion parts',
+    'Parts · ' + Object.keys(api.atoms).join(', '),
+    'Layouts · ' + api.assemblies.join(', '),
+    'Moves · ' + api.moves.join(', '),
+    '## SVG illustration',
+    'Motions · ' + api.loops.join(', '),
+    'Cutouts · ' + api.vectorParts.map((p) => p.name).join(', '),
     '## Common starting fields',
     '```json\n' +
       JSON.stringify({ ...api.layer('Text'), id: 'generated' }, null, 2) +
@@ -54,15 +70,67 @@ const manual = read(dir + 'references/layers.md')
 for (const type of Object.keys(api.presets))
   if (!manual.includes('- ' + type + ':'))
     throw Error('Document layer ' + type + ' in layers.md')
-for (const [, link] of main.matchAll(/\]\((references\/[\w.-]+)\)/g))
-  if (!fs.existsSync(dir + link)) throw Error('Missing guide ' + link)
-for (const file of [
-  'CLAUDE.md',
-  'AGENTS.md',
-  '.claude/skills/nova-explainer/SKILL.md',
-])
+const dashboard = manual
+  .split('\n')
+  .find((line) => line.startsWith('- Dashboard:'))
+for (const mode of api.modes)
+  if (!dashboard?.includes(mode)) throw Error('Document dashboard mode ' + mode)
+for (const name of [
+  'nova-explainer',
+  'nova-dashboard-motion',
+  'nova-svg-motion',
+]) {
+  const source = '.agents/skills/' + name
+  const route = '.claude/skills/' + name + '/SKILL.md'
+  if (!read(route).includes(source + '/SKILL.md'))
+    throw Error('Check shared skill route in ' + route)
+  for (const relative of fs.readdirSync(source, { recursive: true })) {
+    if (!relative.endsWith('.md')) continue
+    const file = path.join(source, relative)
+    for (const [, link] of read(file).matchAll(
+      /\]\(([^)\s]+\.md)(?:#[^)]*)?\)/g,
+    )) {
+      if (/^[a-z]+:/i.test(link)) continue
+      if (!fs.existsSync(path.resolve(path.dirname(file), link)))
+        throw Error('Missing guide ' + link + ' in ' + file)
+    }
+  }
+}
+const assetIndex = read('public/assets/README.md')
+const standalone = new Set(
+  assetIndex
+    .split('## Standalone visuals')[1]
+    ?.split('\n')
+    .filter((line) => line.startsWith('- '))
+    .map((line) => line.slice(2).trim()),
+)
+const guides = [
+  ...assetIndex.matchAll(/\]\((assemblies\/[a-z0-9_-]+\.md)\)/g),
+].map(([, guide]) => read('public/assets/' + guide))
+const visuals = new Set(fs.readdirSync('public/assets/visuals'))
+const parts = new Set(
+  guides.flatMap((guide) => guide.split(/[^a-zA-Z0-9_.-]+/)),
+)
+for (const name of visuals) {
+  if (!standalone.has(name) && !parts.has(name))
+    throw Error(
+      'Document ' +
+        name +
+        ' in an assembly guide or the standalone list in public/assets/README.md',
+    )
+}
+for (const name of standalone)
+  if (!visuals.has(name) || parts.has(name))
+    throw Error('Check standalone visual entry for ' + name)
+for (const file of ['CLAUDE.md', 'AGENTS.md', 'GEMINI.md']) {
+  if (
+    !read(file).includes('public/assets/README.md') ||
+    !read(file).includes('public/assets/assemblies/<set-id>.md')
+  )
+    throw Error('Missing shared asset rule in ' + file)
   if (!read(file).includes(dir + 'SKILL.md'))
     throw Error('Check shared skill route in ' + file)
+}
 console.log(
   'Nova skill ' +
     version +

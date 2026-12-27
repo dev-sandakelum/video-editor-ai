@@ -1,3 +1,5 @@
+import { controlGlyphs } from './model.mjs'
+import { moves, motionKeys } from './atoms.mjs'
 import React from 'react'
 import {
   Trash2,
@@ -22,8 +24,21 @@ import {
   graphicTypes,
 } from './model.mjs'
 import { icons } from './graphics'
+import { panels, modes } from './dashboard.mjs'
+import { loops } from './vector-motion.mjs'
 import { Tool, labels } from './library'
 const captions = {
+  hot: 'Hot',
+  shade: 'Shade',
+  rows: 'Rows',
+  columns: 'Columns',
+  gap: 'Gap · px',
+  tilt: 'Tilt °',
+  zoom: 'Zoom',
+  pivotX: 'Pivot X %',
+  pivotY: 'Pivot Y %',
+  period: 'Loop · s',
+  amount: 'Amount',
   yaw: 'Yaw °',
   pitch: 'Pitch °',
   depth: 'Depth',
@@ -73,6 +88,9 @@ const options = {
     'The stack turns into tiles and then particles. Adjust Speed or Length to see all phases.',
 }
 export function Inspector({
+  share,
+  savePart,
+  audioMode,
   l,
   p,
   time,
@@ -147,14 +165,12 @@ export function Inspector({
         {canvas}
         <div className="hint">
           <Focus size={20} />
-          <b>Build from scratch</b>
+          <b>Canvas tips</b>
           <p>
-            Choose a graphic or import media. Drag it on the canvas and trim the
-            clip on the timeline.
+            Drag a layer to position it. Trim its edges on the timeline to
+            adjust timing.
           </p>
-          <p>
-            Add an area blur over a photo, then place a sharp badge above it.
-          </p>
+          <p>Select a clip to edit its appearance and motion.</p>
         </div>
       </aside>
     )
@@ -222,9 +238,21 @@ export function Inspector({
             patch({ satellites })
           }}
         >
-          <option value="">{l.type === 'Catalog' ? 'Sample' : 'Vector'}</option>
+          {l.type !== 'Flow' && (
+            <option value="">
+              {['Catalog', 'Dashboard'].includes(l.type)
+                ? 'Sample'
+                : l.type === 'Vector'
+                  ? 'Editable word'
+                  : 'Vector'}
+            </option>
+          )}
           {assets
-            .filter((a) => a.type === 'Image')
+            .filter(
+              (a) =>
+                a.type === 'Image' &&
+                (l.type !== 'Vector' || /\.svg$/i.test(a.src)),
+            )
             .map((a) => (
               <option key={a.src} value={a.src}>
                 {a.name}
@@ -242,7 +270,11 @@ export function Inspector({
     change({ layers })
   }
   const editableText =
-    !l.src && !camera && !glow && !focus && !['Box', 'Icon'].includes(l.type)
+    !l.src &&
+    !camera &&
+    !glow &&
+    !focus &&
+    !['Box', 'Icon', 'Control', 'Tile'].includes(l.type)
   return (
     <aside className="inspector scroll">
       <h2>
@@ -252,6 +284,14 @@ export function Inspector({
           <X size={16} />
         </button>
       </h2>
+      {share && (
+        <button className="wide" onClick={share}>
+          Copy to shared assets
+        </button>
+      )}
+      <button className="wide" onClick={savePart}>
+        Save reusable part
+      </button>
       <div className="actions">
         <button title="Move forward" onClick={() => reorder(1)}>
           <ChevronUp size={16} />
@@ -279,6 +319,119 @@ export function Inspector({
         </button>
       </div>
       {options[l.type] && <p>{options[l.type]}</p>}
+      {l.type === 'Dashboard' && (
+        <>
+          {menu('mode', 'Motion', modes)}
+          {l.mode !== 'Apps' && picturePicker('Dashboard')}
+          {l.mode === 'Apps' ? (
+            <p>
+              One app name per line. Replace Dashboard in the text field. The
+              cursor selects the third app.
+            </p>
+          ) : (
+            <>
+              {l.mode === 'Connect' && (
+                <p>
+                  Use three lines for the three phrases. Logos float around them
+                  before the dashboard opens.
+                </p>
+              )}
+              {l.mode === 'Folder' && (
+                <p>
+                  Use three lines for the opening words, then one for the folder
+                  and one for the prompt.
+                </p>
+              )}
+              <p>
+                Choose a screenshot and align the rows and columns with its
+                panels. Set both to 1 for a single image.
+              </p>
+            </>
+          )}
+          <div className="grid">
+            {!l.regions?.length && number('columns', 1, 1, 6)}
+            {!l.regions?.length && number('rows', 1, 1, 6)}
+            {number('tilt', -45, 1, 45)}
+            {number('zoom', 0.5, 0.05, 2)}
+            {number('gap', 0, 1, 40)}
+          </div>
+          <details>
+            <summary>
+              {['Connect', 'Apps'].includes(l.mode)
+                ? 'App icons'
+                : 'Panel images'}
+            </summary>
+            {l.mode === 'Connect' || l.mode === 'Apps'
+              ? Array.from(
+                  {
+                    length:
+                      l.mode === 'Connect'
+                        ? 6
+                        : l.text === 'Dashboard'
+                          ? 9
+                          : l.text.split('\n').length,
+                  },
+                  (_, i) => picturePicker('Icon ' + (i + 1), i),
+                )
+              : panels(l).map((_, i) => picturePicker('Panel ' + (i + 1), i))}
+          </details>
+        </>
+      )}
+      {l.type === 'Flow' && (
+        <>
+          {picturePicker('Portrait')}
+          {number('size', 1)}
+        </>
+      )}
+      {l.type === 'Control' && (
+        <>
+          {menu('glyph', 'Control', controlGlyphs)}
+          {color('accent', 'Active color')}
+          {number('hot', 0, 0.05, 1)}
+          <p>
+            Key Hot from 0 to 1 to highlight the control. Arrow X and Y locate
+            its tip.
+          </p>
+        </>
+      )}
+      {l.type === 'Tile' && (
+        <>
+          {picturePicker('Cover image')}
+          {number('shade', 0, 0.05, 1)}
+          <div className="grid">
+            {number('panX', 0, 1, 100)}
+            {number('panY', 0, 1, 100)}
+          </div>
+          <p>Key width, height and radius to reshape the tile.</p>
+        </>
+      )}
+      {l.type === 'Vector' && (
+        <>
+          {picturePicker('SVG file')}
+          <p>
+            {l.art
+              ? 'Use the text field to rename this part.'
+              : 'One word or phrase. Width fits the text.'}
+          </p>
+          {!l.art && number('size', 1)}
+          {menu('loop', 'Motion', loops)}
+          <div className="grid">
+            {number('pivotX', 0, 1, 100)}
+            {number('pivotY', 0, 1, 100)}
+            {l.loop !== 'Still' && (
+              <>
+                {number('period', 0.1, 0.1)}
+                {number('phase', 0, 0.05, 1)}
+                {l.loop !== 'Spin' && number('amount', 0, 0.5, 99)}
+              </>
+            )}
+          </div>
+          <p>
+            Pivot is measured from the top left. Amount uses degrees for nods
+            and taps, pixels for float and percent for breathe or pulse.
+          </p>
+        </>
+      )}
       {l.type === 'Product3D' && (
         <>
           {menu('shot', 'Shot', productShots)}
@@ -332,6 +485,15 @@ export function Inspector({
           onChange={(e) => patch({ text: e.target.value })}
         />
       )}
+      {l.type === 'Text' && (
+        <details>
+          <summary>Typography</summary>
+          {number('tracking', -25, 0.5, 40)}
+          {number('weight', 100, 100, 900, 600)}
+          {check('gradient', 'Gradient text')}
+          {l.gradient && color('endColor', 'End color', '#74b9ff')}
+        </details>
+      )}
       {l.src && <p className="filename">{l.text}</p>}
       {['Orbit', 'Chat', 'Icon', 'Router'].includes(l.type) &&
         menu('icon', 'Icon', Object.keys(icons))}
@@ -363,27 +525,30 @@ export function Inspector({
           )}
         </>
       )}
-      {graphic && !['Icon', 'Pointer'].includes(l.type) && (
-        <div className="grid">
-          {l.type !== 'Delivery' && number('speed', 0.1, 0.1, 8, 1)}
-          {l.type === 'Storm' && number('count', 1, 1, 80)}
-          {l.type === 'Counter' && (
-            <>
-              {number('from', -1e8, 1, 1e8)}
-              {number('to', -1e8, 1, 1e8)}
-              {['prefix', 'suffix'].map((k) => (
-                <label key={k}>
-                  {k}
-                  <input
-                    value={l[k]}
-                    onChange={(e) => patch({ [k]: e.target.value })}
-                  />
-                </label>
-              ))}
-            </>
-          )}
-        </div>
-      )}
+      {graphic &&
+        !['Icon', 'Pointer', 'Vector', 'Flow', 'Tile', 'Control'].includes(
+          l.type,
+        ) && (
+          <div className="grid">
+            {l.type !== 'Delivery' && number('speed', 0.1, 0.1, 8, 1)}
+            {l.type === 'Storm' && number('count', 1, 1, 80)}
+            {l.type === 'Counter' && (
+              <>
+                {number('from', -1e8, 1, 1e8)}
+                {number('to', -1e8, 1, 1e8)}
+                {['prefix', 'suffix'].map((k) => (
+                  <label key={k}>
+                    {k}
+                    <input
+                      value={l[k]}
+                      onChange={(e) => patch({ [k]: e.target.value })}
+                    />
+                  </label>
+                ))}
+              </>
+            )}
+          </div>
+        )}
       {quickSounds[l.type] && (
         <button
           className="wide"
@@ -437,10 +602,14 @@ export function Inspector({
             {number('blur', 0, 1, 120)}
             {!camera && number('opacity', 0, 0.05, 1)}
             {!camera && number('width', 1)}
-            {(focus || glow || l.type === 'Box') && number('height', 1)}
+            {(focus || glow || l.type === 'Box' || l.type === 'Tile') &&
+              number('height', 1)}
             {!camera &&
               !glow &&
-              (!graphic || l.type === 'Icon' || l.type === 'Counter') &&
+              (!graphic ||
+                l.type === 'Tile' ||
+                l.type === 'Icon' ||
+                l.type === 'Counter') &&
               number('radius', 0)}
             {((!graphic && editableText) || l.type === 'Counter') && (
               <>
@@ -452,6 +621,31 @@ export function Inspector({
           </div>
           {!camera && check('screen', 'Pin above camera', screen(l))}
           <h3>Animation</h3>
+          {!camera && l.type !== 'Audio' && (
+            <label>
+              Motion
+              <select
+                value=""
+                onChange={(e) => {
+                  const move = e.target.value
+                  if (
+                    !move ||
+                    (l.keys.length && !confirm('Replace current motion keys?'))
+                  )
+                    return
+                  patch({
+                    keys: move === 'Clear' ? [] : motionKeys(l, move),
+                    ease: 'Linear',
+                  })
+                }}
+              >
+                <option value="">Apply preset…</option>
+                {[...moves, 'Clear'].map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {!camera && (
             <>
               {menu('effect', 'In', [
@@ -509,7 +703,12 @@ export function Inspector({
           {!camera && (
             <>
               <h3>Appearance</h3>
-              {!pic && !focus && l.type !== 'Box' && color('color', 'Color')}
+              {!pic &&
+                !focus &&
+                l.type !== 'Box' &&
+                l.type !== 'Tile' &&
+                !(l.type === 'Vector' && l.art) &&
+                color('color', 'Color')}
               {!graphic &&
                 editableText &&
                 menu('align', 'Alignment', ['left', 'center', 'right'])}
@@ -519,15 +718,16 @@ export function Inspector({
                   {color('accent', 'Active word', '#1529bf')}
                 </>
               )}
-              {!glow && (!graphic || ['Icon', 'Counter'].includes(l.type)) && (
-                <>
-                  {color('fill', 'Fill')}
-                  <button onClick={() => patch({ fill: 'transparent' })}>
-                    Clear fill
-                  </button>
-                  {check('shadow', 'Shadow')}
-                </>
-              )}
+              {!glow &&
+                (!graphic || ['Icon', 'Counter', 'Tile'].includes(l.type)) && (
+                  <>
+                    {color('fill', 'Fill')}
+                    <button onClick={() => patch({ fill: 'transparent' })}>
+                      Clear fill
+                    </button>
+                    {check('shadow', 'Shadow')}
+                  </>
+                )}
             </>
           )}
         </>
@@ -554,7 +754,14 @@ export function Inspector({
             {number('fadeIn', 0, 0.05)}
             {number('fadeOut', 0, 0.05)}
           </div>
-          {l.bus !== 'Voice' && check('duck', 'Duck under voice')}
+          {l.bus === 'Bed' ? (
+            <p>
+              Automatic ducking is always on. Set the maximum in Sound →
+              Background music.
+            </p>
+          ) : (
+            l.bus !== 'Voice' && check('duck', 'Duck under voice')
+          )}
           {l.type === 'Video' && (
             <button
               className="wide"
@@ -597,7 +804,10 @@ export function Inspector({
           </button>
         </>
       )}
-      {editableText && (
+      {editableText && audioMode === 'external' && (
+        <p>External audio only. Import narration in Sound.</p>
+      )}
+      {editableText && audioMode === 'auto' && (
         <button
           className="wide"
           onClick={() =>

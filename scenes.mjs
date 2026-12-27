@@ -1,5 +1,4 @@
 import { layer, sound, blue } from './model.mjs'
-import recordings from './examples/voices.json' with { type: 'json' }
 export const scenes = [
   { title: 'Icon orbit', hint: 'Badges & zoom', seconds: 3.6 },
   { title: 'Private details', hint: 'Map & area blur', seconds: 4.8 },
@@ -8,7 +7,14 @@ export const scenes = [
   { title: 'Routing', hint: 'Focus & paths', seconds: 4.4 },
   { title: 'Storefront', hint: 'Photos & prices', seconds: 3.5 },
 ]
-export function scene(index, at = 0, withSound = true, withVoice = true) {
+export function scene(
+  index,
+  at = 0,
+  withSound = true,
+  withVoice = true,
+  recordings = [],
+) {
+  withVoice = Boolean(withVoice && recordings[index]?.length)
   const layers = [],
     end = scenes[index].seconds
   const add = (type, s, options = {}, until = end) => {
@@ -179,10 +185,10 @@ export function scene(index, at = 0, withSound = true, withVoice = true) {
     }
   return layers
 }
-export function showcase() {
+export function showcase(recordings = []) {
   let seconds = 0
   const layers = scenes.flatMap((s, i) => {
-    const ls = scene(i, seconds)
+    const ls = scene(i, seconds, true, true, recordings)
     seconds += s.seconds
     return ls
   })

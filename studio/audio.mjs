@@ -1,5 +1,8 @@
+import { privateFolder } from './asset-store.mjs'
+export { importAsset } from './asset-store.mjs'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
+import { requireSpeechGeneration } from './audio-mode.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import '../paths.mjs'
@@ -32,15 +35,6 @@ export function transcribe(file) {
 }
 function hash(value) {
   return createHash('sha256').update(value).digest('hex').slice(0, 20)
-}
-export function importAsset(file) {
-  const ext = path.extname(file).toLowerCase()
-  if (!/^\.(mp4|webm|mov|wav|mp3|m4a|ogg|png|jpg|jpeg|webp|gif)$/.test(ext))
-    throw Error('Unsupported media extension')
-  const name = 'asset-' + hash(fs.readFileSync(file)) + ext
-  if (!fs.existsSync('public/' + name))
-    fs.copyFileSync(file, 'public/' + name, fs.constants.COPYFILE_EXCL)
-  return name
 }
 export function captions(
   words,
@@ -94,14 +88,17 @@ export async function narrate({
   style = {},
   volume = 1,
   withCaptions = true,
+  scope,
 }) {
+  requireSpeechGeneration()
   if (!text?.trim() || !['windows', 'edge'].includes(engine))
     throw Error('Provide text and engine windows or edge')
   const settings = { engine, text, voice, rate }
   const key = 'speech-' + hash(JSON.stringify(settings))
-  const src = key + (engine === 'edge' ? '.mp3' : '.wav'),
-    dest = path.resolve('public', src)
-  const cache = path.resolve('.cache', 'nova', key + '.json')
+  const src =
+      privateFolder(scope) + '/' + key + (engine === 'edge' ? '.mp3' : '.wav'),
+    dest = path.resolve(src)
+  const cache = path.resolve('.cache', 'nova', src + '.json')
   fs.mkdirSync(path.dirname(cache), { recursive: true })
   let words
   if (fs.existsSync(dest) && fs.existsSync(cache))

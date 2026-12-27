@@ -9,12 +9,12 @@ const schema=z.object({
   title:z.string(),question:z.string(),reply:z.string(),line:z.string(),
   nodes:z.array(z.string()).max(6),voice:z.string(),seconds:z.number().min(2),
   wordStarts:z.array(z.number()).optional()
- })).min(1)
+ }))
 })
 import './style.css'
 
 const frames=s=>Math.round(s.seconds*30)
-const duration=p=>p.scenes.reduce((n,s)=>n+frames(s),0)
+const duration=p=>p.scenes.reduce((n,s)=>n+frames(s),0) || 1
 const pop=(frame)=>spring({frame:Math.max(0,frame),fps:30,config:{damping:15,stiffness:145}})
 function Scene({s}){
  const f=useCurrentFrame(), end=frames(s)-f
@@ -49,6 +49,7 @@ function Scene({s}){
  </AbsoluteFill>
 }
 function Film({accent,scenes,bed}){
+ if(!scenes.length) return <AbsoluteFill style={{background:'#f6f7fb'}}/>
  return <AbsoluteFill style={{'--ink':accent,background:'#f6f7fb'}}>
  {bed&&<Audio src={staticFile(bed)} volume={.15}/>}
  <Series>{scenes.map((s,i)=><Series.Sequence key={i} durationInFrames={frames(s)} name={s.title}><Scene s={s}/></Series.Sequence>)}</Series>

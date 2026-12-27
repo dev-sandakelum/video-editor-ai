@@ -1,3 +1,6 @@
+import { interfaceReel } from './interface.mjs'
+import { validScope, belongsTo, canShare } from './asset-refs.mjs'
+import { atomReel } from './atoms.mjs'
 import React, { useState, useRef, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Player } from '@remotion/player'
@@ -11,6 +14,8 @@ import {
   ArrowUpRight,
   FileJson,
   Aperture,
+  CloudUpload,
+  Play,
   Maximize2,
   Minimize2,
 } from 'lucide-react'
@@ -18,6 +23,9 @@ import { Film } from './film'
 import {
   blank,
   voiceClips,
+  voiceSources,
+  setMusicSource,
+  musicClips,
   layer,
   poseFields,
   pose,
@@ -27,13 +35,27 @@ import {
 } from './model.mjs'
 import { showcase } from './scenes.mjs'
 import { productShowcase } from './product-sample.mjs'
+import { vectorShowcase } from './vectors.mjs'
+import { demoDashboard, motionReel } from './dashboard.mjs'
 import { splitTimelineClip } from './product-motion.mjs'
 import { Inspector } from './inspector'
 import { Timeline } from './timeline'
 import { Library } from './library'
-async function post(path, data) {
+async function send(path, data, scope, bus = 'Media') {
   const r = await fetch('/' + path, {
     method: 'POST',
+    headers: {
+      'x-nova-project': scope,
+      'x-nova-bus': bus,
+      ...(data instanceof File
+        ? {
+            'x-nova-name': data.name
+              .replace(/\.[^.]+$/, '')
+              .replace(/[^a-zA-Z0-9_-]/g, '-')
+              .slice(0, 44),
+          }
+        : {}),
+    },
     body: data instanceof File ? data : JSON.stringify(data),
   })
   const msg = await r.text()
@@ -46,8 +68,37 @@ const typeOf = (src) =>
     : /\.(mp4|mov|webm)$/i.test(src)
       ? 'Video'
       : 'Image'
-function Editor({ initial, files }) {
+function scoped(data) {
+  if (data.assetScope != null && !validScope(data.assetScope))
+    throw Error('Invalid project scope')
+  return data.assetScope ? data : { ...data, assetScope: crypto.randomUUID() }
+}
+function fileEntry(src) {
+  return {
+    src,
+    name: localStorage.getItem('nova:' + src) || src.split('/').at(-1),
+    type: typeOf(src),
+  }
+}
+function Editor({ initial: source }) {
+  const [initial] = useState(() => scoped(source))
   const initialFrame = 0
+  const [savedParts, setParts] = useState(() => {
+    try {
+      const a = JSON.parse(localStorage.getItem('nova.parts.v1'))
+      return Array.isArray(a) ? a : []
+    } catch {
+      return []
+    }
+  })
+  function storeParts(items) {
+    try {
+      localStorage.setItem('nova.parts.v1', JSON.stringify(items))
+      setParts(items)
+    } catch {
+      say('Cannot save parts in browser storage')
+    }
+  }
   const [p, set] = useState(initial),
     [id, select] = useState(),
     [f, frame] = useState(initialFrame),
@@ -56,13 +107,64 @@ function Editor({ initial, files }) {
     [busy, lock] = useState(false)
   const [playing, play] = useState(false),
     [large, enlarge] = useState(false),
-    [assets, list] = useState(
-      files.map((src) => ({
-        src,
-        name: localStorage.getItem('nova:' + src) || src,
-        type: typeOf(src),
-      })),
+    [library, list] = useState([])
+  const scope = p.assetScope
+  const post = (path, data, bus) => send(path, data, scope, bus)
+  const sources = JSON.stringify(voiceSources(p))
+  const [voiceActivity, setVoiceActivity] = useState({})
+  useEffect(() => {
+    let active = true
+    if (sources === '[]') {
+      setVoiceActivity({})
+      return
+    }
+    send('voice-activity', { sources: JSON.parse(sources) }, scope)
+      .then((result) => {
+        if (active) setVoiceActivity(JSON.parse(result))
+      })
+      .catch(() => {
+        if (active) {
+          setVoiceActivity({})
+          say('Using clip timing for music ducking')
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [sources, scope])
+  const assets = library.filter(
+    (a) =>
+      !a.src.startsWith('private/') ||
+      a.src.startsWith('private/' + scope + '/'),
+  )
+  for (const l of p.layers)
+    for (const ref of [l.src, l.art, ...(l.satellites || [])])
+      if (ref && !assets.some((a) => a.src === ref)) assets.push(fileEntry(ref))
+  useEffect(() => {
+    let active = true
+    fetch('/assets', { headers: { 'x-nova-project': scope } })
+      .then((r) => r.json())
+      .then((names) => {
+        if (active) list(names.map(fileEntry))
+      })
+      .catch(() => say('Could not load project assets'))
+    return () => {
+      active = false
+    }
+  }, [scope])
+  async function share() {
+    if (
+      !confirm(
+        'Copy this entire file into the shared library? Only reusable visuals and sound effects without speech or music belong here.',
+      )
     )
+      return
+    const src = await post('share', { data: p, id: l.id })
+    list((old) =>
+      old.some((a) => a.src === src) ? old : [fileEntry(src), ...old],
+    )
+    say('Available in Media → Shared')
+  }
   const player = useRef(),
     stage = useRef(),
     past = useRef([]),
@@ -148,7 +250,7 @@ function Editor({ initial, files }) {
   function update(q, o) {
     const t = round(time - q.start)
     if (
-      t > 0 &&
+      (t > 0 || (t === 0 && q.keys.some((k) => k.t === 0))) &&
       t < q.duration &&
       q.keys.length &&
       Object.keys(o).every((k) => poseFields(q).includes(k))
@@ -239,7 +341,14 @@ function Editor({ initial, files }) {
       return () => clearTimeout(timer)
     }
   }, [msg])
-  async function media(src, type, name = src, bus = 'Media') {
+  async function media(src, type, name = src, bus = 'Media', replaceId) {
+    if (bus === 'Media' && src.split('/').at(-1).startsWith('bed-')) bus = 'Bed'
+    if (
+      src.startsWith('assets/effects/') ||
+      src.split('/').at(-1).startsWith('fx-')
+    )
+      bus = 'Effects'
+    if (/^(speech|voice)-/.test(src.split('/').at(-1))) bus = 'Voice'
     const el = document.createElement(type === 'Audio' ? 'audio' : 'video')
     if (type !== 'Image')
       await new Promise((ok, no) => {
@@ -247,29 +356,57 @@ function Editor({ initial, files }) {
         el.onerror = () => no(Error('Unsupported media codec'))
         el.src = '/' + src
       })
+    if (
+      bus === 'Bed' &&
+      (type !== 'Audio' ||
+        !Number.isFinite(el.duration) ||
+        el.duration < 1 / 30)
+    )
+      throw Error('Choose a supported music file')
     localStorage.setItem('nova:' + src, name)
     list((old) =>
       old.some((a) => a.src === src) ? old : [{ src, type, name }, ...old],
     )
+    if (bus === 'Bed') {
+      const next = setMusicSource(p, src, name, { id: replaceId })
+      player.current.pause()
+      change(next)
+      select(replaceId ?? musicClips(next)[0].id)
+      return
+    }
     insert([
-      layer(type, time, {
-        src,
-        text: name,
-        bus,
-        duration: type === 'Image' ? 4 : Math.max(1 / 30, round(el.duration)),
-      }),
+      /\.svg$/i.test(src)
+        ? layer('Vector', time, { art: src, text: name || src })
+        : layer(type, time, {
+            src,
+            text: name,
+            bus,
+            duration:
+              type === 'Image' ? 4 : Math.max(1 / 30, round(el.duration)),
+          }),
     ])
   }
-  function upload(file) {
+  function upload(file, bus = 'Media', replaceId) {
+    if (
+      file &&
+      bus === 'Effects' &&
+      /(?:^|[-_ ])(?:speech|voice|tts|narration|music|bed)(?:[-_ .]|$)/i.test(
+        file.name,
+      )
+    )
+      return say('Use Import voice or Import privately for this audio.')
     if (file)
       run(async () =>
         media(
           await post(
             'upload.' + file.name.split('.').pop().toLowerCase(),
             file,
+            bus,
           ),
           typeOf(file.name),
           file.name,
+          bus,
+          replaceId,
         ),
       )
   }
@@ -291,7 +428,7 @@ function Editor({ initial, files }) {
         (x) =>
           !Array.isArray(x.keys) ||
           typeof x.text !== 'string' ||
-          (x.src && !/^[\w-]+\.[a-z0-9]+$/i.test(x.src)),
+          !belongsTo(x, data.assetScope),
       )
     )
       throw Error('Invalid project')
@@ -304,7 +441,7 @@ function Editor({ initial, files }) {
     remember()
     select(null)
     seek(0)
-    set(data)
+    set(scoped(data))
   }
   function download() {
     const a = document.createElement('a')
@@ -422,6 +559,15 @@ function Editor({ initial, files }) {
           </button>
         </div>
         <Library
+          savedParts={savedParts}
+          storeParts={storeParts}
+          audioMode={job.audioMode}
+          changeMode={(mode) =>
+            run(async () => {
+              const audioMode = await post('audio-mode', { mode })
+              status((j) => ({ ...j, audioMode }))
+            })
+          }
           {...{
             p,
             id,
@@ -463,6 +609,7 @@ function Editor({ initial, files }) {
               initialFrame={initialFrame}
               inputProps={{
                 project: p,
+                voiceActivity,
                 edit: { selected: playing ? null : id, drag },
               }}
               compositionWidth={1080}
@@ -473,14 +620,46 @@ function Editor({ initial, files }) {
               style={{ width: '100%', height: '100%' }}
             />
             {!layers.length && (
-              <button className="start-hint" onClick={() => open(showcase())}>
-                <Aperture size={36} />
-                Preview the sample
-              </button>
+              <div className="start-hint">
+                <div className="upload-art">
+                  <CloudUpload size={30} />
+                </div>
+                <strong>Start your film</strong>
+                <span>Drop media here or add a layer</span>
+                <button
+                  className="primary"
+                  onClick={(e) => e.currentTarget.nextElementSibling.click()}
+                >
+                  Import media
+                </button>
+                <input
+                  hidden
+                  type="file"
+                  accept="image/*,audio/*,video/*"
+                  onChange={(e) => {
+                    upload(e.target.files[0])
+                    e.target.value = ''
+                  }}
+                />
+                <button onClick={() => open(showcase())}>
+                  <Play size={13} />
+                  Preview sample
+                </button>
+              </div>
             )}
           </div>
         </article>
         <Inspector
+          share={canShare(p, l) ? () => run(share) : null}
+          savePart={() => {
+            const name = prompt(
+              'Save this layer in Build',
+              (l.text || l.type).slice(0, 35),
+            )?.trim()
+            if (name)
+              storeParts([{ name, clip: structuredClone(l) }, ...savedParts])
+          }}
+          audioMode={job.audioMode}
           key={id || 'canvas'}
           {...{
             l,
@@ -500,6 +679,7 @@ function Editor({ initial, files }) {
         />
       </main>
       <Timeline
+        voiceActivity={voiceActivity}
         {...{ p, l, time, select, seek, move, set, player, split, playing }}
       />
       {(msg || job.error) && (
@@ -510,20 +690,28 @@ function Editor({ initial, files }) {
     </div>
   )
 }
-Promise.all([
-  fetch('/project.json').then((r) => r.json()),
-  fetch('/assets').then((r) => r.json()),
-]).then(([initial, files]) =>
-  createRoot(document.querySelector('#root')).render(
-    <Editor
-      initial={
-        new URLSearchParams(location.search).has('product')
-          ? productShowcase()
-          : new URLSearchParams(location.search).has('sample')
-            ? showcase()
-            : initial
-      }
-      files={files}
-    />,
-  ),
-)
+fetch('/project.json')
+  .then((r) => r.json())
+  .then((initial) =>
+    createRoot(document.querySelector('#root')).render(
+      <Editor
+        initial={
+          new URLSearchParams(location.search).has('interface')
+            ? interfaceReel()
+            : new URLSearchParams(location.search).has('parts')
+              ? atomReel()
+              : new URLSearchParams(location.search).has('effects')
+                ? motionReel()
+                : new URLSearchParams(location.search).has('dashboard')
+                  ? demoDashboard()
+                  : new URLSearchParams(location.search).has('vectors')
+                    ? vectorShowcase()
+                    : new URLSearchParams(location.search).has('product')
+                      ? productShowcase()
+                      : new URLSearchParams(location.search).has('sample')
+                        ? showcase()
+                        : initial
+        }
+      />,
+    ),
+  )

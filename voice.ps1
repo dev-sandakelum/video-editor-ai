@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+if ($env:NOVA_EXTERNAL_AUDIO -eq '1' -or (Test-Path -LiteralPath "$PSScriptRoot/.nova-external-audio")) { throw 'External audio only' }
 Add-Type -AssemblyName System.Speech
 Set-Location -LiteralPath $PSScriptRoot
 [void][IO.Directory]::CreateDirectory("$PSScriptRoot/public")

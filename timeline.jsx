@@ -8,8 +8,43 @@ import {
   ZoomOut,
   Diamond,
 } from 'lucide-react'
-import { round, graphicTypes } from './model.mjs'
+import { round, graphicTypes, volumeAt, voiceWindows } from './model.mjs'
 import { Tool, labels } from './library'
+// Draw the actual automated level, including fades and every loop, on the music lane.
+const MusicLevel = React.memo(function MusicLevel({ clip, project, activity }) {
+  const windows = voiceWindows(project, activity)
+  const count = Math.min(1600, Math.ceil(clip.duration * 30))
+  const points = Array.from({ length: count + 1 }, (_, i) => {
+    const gain = volumeAt(
+      clip,
+      (clip.duration * 30 * i) / count,
+      project.mix,
+      windows,
+    )
+    return i + ',' + (28 - 26 * gain)
+  }).join(' ')
+  return (
+    <svg
+      aria-label="Music volume across the clip"
+      className="music-level"
+      preserveAspectRatio="none"
+      viewBox={'0 0 ' + count + ' 30'}
+    >
+      <polygon
+        fill="currentColor"
+        opacity=".16"
+        points={'0,30 ' + points + ' ' + count + ',30'}
+      />
+      <polyline
+        fill="none"
+        stroke="currentColor"
+        vectorEffect="non-scaling-stroke"
+        strokeWidth="1.6"
+        points={points}
+      />
+    </svg>
+  )
+})
 const cache = new Map()
 function Wave({ l }) {
   const [data, set] = useState()
@@ -70,7 +105,9 @@ function Wave({ l }) {
 }
 const group = (l) =>
   l.type === 'Audio'
-    ? l.bus || 'Media'
+    ? l.bus === 'Bed'
+      ? 'Music'
+      : l.bus || 'Media'
     : graphicTypes.includes(l.type)
       ? 'Graphics'
       : l.type
@@ -99,6 +136,7 @@ function arrange(layers) {
   )
 }
 export function Timeline({
+  voiceActivity,
   p,
   l,
   time,
@@ -240,7 +278,16 @@ export function Timeline({
                     style={{ left: pct(q.start), width: pct(q.duration) }}
                     onPointerDown={(e) => edit(e, q)}
                   >
-                    {q.type === 'Audio' && <Wave l={q} />}
+                    {q.type === 'Audio' &&
+                      (q.bus === 'Bed' ? (
+                        <MusicLevel
+                          clip={q}
+                          project={p}
+                          activity={voiceActivity}
+                        />
+                      ) : (
+                        <Wave l={q} />
+                      ))}
                     <span>{q.text || q.type}</span>
                     {q.keys.map((k) => (
                       <Diamond

@@ -1,4 +1,21 @@
 # Nova
+
+## Background music
+
+Sound → Background music imports or replaces a private track. Set Max volume once. The track loops, dips before speech and rises in pauses. The Music lane shows the volume curve. For automation use `node studio.mjs music SOURCE FILE` or `withBackgroundMusic(project, file)`. See [music and speech](.agents/skills/nova-explainer/references/voice.md#background-music).
+
+## Interface motion
+
+Open [Interface motion](http://127.0.0.1:4173/?interface=1) with the editor running or run `node studio.mjs render demo:interface --no-voice`. Build → Interface motion inserts editable calendar, call and gallery sequences. See the [guide](.agents/skills/nova-explainer/references/interface.md) for image replacement, hover animation and synchronized resize handles.
+
+## Individually animated SVGs
+
+Open [the SVG poster](http://127.0.0.1:4173/?vectors=1) with the editor running. In Build → SVG illustration, add a full character, a single cutout or an editable word. Select a layer to set its pivot and motion. Use Media to import a separate SVG. See the [SVG motion skill](.agents/skills/nova-svg-motion/SKILL.md) for custom artwork and exports.
+
+```powershell
+node studio.mjs render demo:svg --no-voice
+node studio.mjs svg demo:svg
+```
 ## Code-only workflow for Codex and Claude
 
 Start with [the shared Nova skill](.agents/skills/nova-explainer/SKILL.md). It works without opening the editor or running its server. From this directory:
@@ -11,13 +28,13 @@ node studio.mjs check projects/my-film.mjs
 node studio.mjs render projects/my-film.mjs
 ```
 
-Use `node studio.mjs render examples/showcase.mjs` for the six-scene narrated sample. See examples/revise.mjs for an edit of an existing timeline. Each render creates a new output folder with the MP4, editable project, props and verification report. For an intentionally unvoiced production use --no-voice. The default speech engine in scripts is local Windows speech. The bundled example uses prerecorded Edge speech. The first local Whisper run downloads a model.
+Use `node studio.mjs render demo:motion --no-voice` for six editable scenes with sound effects. Previews are built in memory and ship without voice recordings. Each render creates a new folder with the MP4, editable project, props and verification report. Add private narration and timed captions for explainers. The first local Whisper run downloads a model.
 
 The skill source lives under .agents/skills/nova-explainer. Claude reads it through CLAUDE.md and the .claude skill. After changing supported capabilities, review the [upgrade protocol](.agents/skills/nova-explainer/references/upgrade.md), run `npm run skill:sync` and `npm test`. Newer project schema versions are rejected until supported.
 
 ## 3D product motion
 
-Run `node studio.mjs render examples/product.mjs` for the 23-second Roam demo with narration and effects. The [product guide](.agents/skills/nova-explainer/references/product.md) covers building from scratch, replacing device screens, adding 3D panels, keying pointer clicks and moving the camera over a desk. The portrait output stays at 1080 × 1920, 30 fps. All geometry runs in the existing Chrome renderer.
+Run `node studio.mjs render demo:product --no-voice` for the 23-second Roam demo with sound effects. The [product guide](.agents/skills/nova-explainer/references/product.md) covers building from scratch, replacing device screens, adding 3D panels, keying pointer clicks and moving the camera over a desk. The portrait output stays at 1080 × 1920, 30 fps. All geometry runs in the existing Chrome renderer.
 
 In the running editor, open [Product in motion](http://127.0.0.1:4173/?product=1) or use Build → Product motion. Select a 3D set, then choose Desktop, Phone, Gallery, Desk or Outro in the inspector. Under Media import an image, then select the set again and choose its screen image. Remove the standalone image layer if it is only needed as a texture. Download a JSON copy to preserve the active project.
 
@@ -25,16 +42,16 @@ In the running editor, open [Product in motion](http://127.0.0.1:4173/?product=1
 Open [Motion studies](http://127.0.0.1:4173/?sample=1) to try the six editable scenes. The sample opens separately and Save replaces the studio's current project. Use the file icon to download a copy instead. On narrow screens switch between Library and Inspector above the tool panel.
 
 - **Build** inserts individual graphics or complete scenes. Include sound cues adds independent audio clips. Move them separately to retime. Select an item in Layers to jump to its beginning.
-- **Media** imports files to public. Use Cover for cropping and adjust Crop X/Y. Choose a photo for a chat avatar, orbital badge, map or catalog tile from the inspector. Catalog accepts a title and up to six lines of name | price. The starter sheet is in public/nova-catalog.png.
+- **Media** imports files privately and offers Shared and In use views. See the [asset library guide](.agents/skills/nova-explainer/references/assets.md) for copying reusable visuals and sound effects. Use Cover for cropping and adjust Crop X/Y. Choose a photo for a chat avatar, orbital badge, map or catalog tile from the inspector. Catalog accepts a title and up to six lines of name | price. The starter sheet is in public/nova-catalog.png.
 - **Area blur** covers the layers below it. Put text above it to keep a label sharp. For actual redaction remove the sensitive material first. Enable Pin above camera on titles that should stay fixed. The last active camera in the layer list takes precedence.
-- **Sound** previews original effects and sets mix levels. Assign narration to Voice. Enable Duck under voice on a background clip to reduce its gain when voice clips are active. To rebuild the WAV library run `node build-cues.mjs`.
+- **Sound** previews original effects and sets mix levels. Assign narration to Voice. Background music on Bed automatically follows Voice. To rebuild the WAV library run `node build-cues.mjs`.
 - **Timeline** supports scrubbing, dragging clip edges, zoom, split and selecting layers. Use space to play, arrow keys to step by one frame, and Esc to leave theater mode. Audio waveforms are previews for browser-decodable files under 15 MB.
 
 Run npm start and visit http://127.0.0.1:4173 for the blank layer editor. On a fresh Windows install use npm ci and npm run tools first. Chrome and Python are needed for rendering and speech.
 
 Insert layers at the playhead. Drag clips horizontally to change start time. Trim with offset and duration. Split inside a clip. The canvas duration controls the output length. Set a starting pose, seek inside the clip, record a pose and drag to its destination. Further pose changes inside a keyed clip create keys. Return to the clip start to edit its initial position.
 
-Save writes project.json. Download JSON for named versions. Keep public/ with them because media is referenced by filename. Export MP4 uses the current timeline even before saving. Output and snapshots are in out/. Refresh after Codex changes files, saving your edits first.
+Save writes project.json. Download JSON for named versions. Keep referenced public/ and private/ files with them using the pack command. Export MP4 uses the current timeline even before saving. Output and snapshots are in out/. Refresh after Codex changes files, saving your edits first.
 
 Edge TTS sends selected text to Microsoft. Whisper downloads a tiny model once and transcribes locally. FFmpeg cut creates a new video clip. HyperFrames renders motion/index.html as an imported clip. Edit that HTML with Codex for custom motion. Replace the original or hide it to avoid doubling audio.
 

@@ -7,13 +7,13 @@ Use this guide for a product video with animated interfaces, rotating devices, a
 Run these commands in the studio root. Each write creates a fresh output directory by default.
 
 ```powershell
-node studio.mjs inspect examples/product.mjs
-node studio.mjs check examples/product.mjs
-node studio.mjs still examples/product.mjs --at 7.6 --draft
-node studio.mjs render examples/product.mjs
+node studio.mjs inspect demo:product
+node studio.mjs check demo:product --no-voice
+node studio.mjs still demo:product --at 7.6 --draft
+node studio.mjs render demo:product --no-voice
 ```
 
-Read product-sample.mjs for the five-shot recipe and examples/record-product.mjs for the voice script. The default productShowcase() uses recorded public audio and can render offline with local dependencies. With authorized sample copy changes, the recording recipe sends the six lines to Edge and rebuilds examples/product-voice.json. For a different product write a new projects/ script and create fresh speech. productShowcase({withVoice:false}) omits both narration and captions. withSound:false removes the sample cues. Replace all fictional data, including the small card labels and the final logo. The example uses static illustrations on some faces. Supply your own screen imagery for a different app.
+Read product-sample.mjs for the five-shot recipe. productShowcase() includes sound effects. Pass {voice: clips} with a flat list of private Voice and Caption layers timed from the start of the film. Use withSound:false to omit effects. Replace sample data, device imagery and branding for new projects.
 
 ## Build a shot from scratch
 

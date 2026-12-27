@@ -2,3 +2,7 @@ node_modules/
 out/
 .cache/
 *.log
+
+/private/
+/public/flow-portrait.png
+/motion/.hyperframes/

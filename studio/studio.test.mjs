@@ -20,10 +20,131 @@ import {
   pose,
 } from './api.mjs'
 import { matchSpeech } from './project.mjs'
+import { motionReel } from './api.mjs'
+test('motion reel includes each new dashboard mode and fits its cues', () => {
+  const p = motionReel()
+  assert.equal(validate(p, { noVoice: true }).seconds, 22)
+  assert.deepEqual(
+    p.layers.filter((l) => l.type === 'Dashboard').map((l) => l.mode),
+    ['Tunnel', 'Apps', 'Connect', 'Folder'],
+  )
+})
+import { dashboard, demoDashboard, panels } from './api.mjs'
+test('dashboard crops, motion timing and assets', () => {
+  const p = demoDashboard()
+  assert.equal(validate(p, { noVoice: true }).seconds, 15)
+  const l = dashboard('nova-catalog.png', {
+    columns: 2,
+    rows: 2,
+    satellites: ['assets/visuals/parts-mark.svg'],
+    order: [2, 0],
+  })
+  assert.deepEqual(panels(l)[3], [0.5, 0.5, 0.5, 0.5])
+  assert.deepEqual(assets({ ...p, layers: [l] }), [
+    'nova-catalog.png',
+    'assets/visuals/parts-mark.svg',
+  ])
+  assert.equal(splitClip(l, 6)[1].phase, 0.4)
+  for (const bad of [
+    { order: [4] },
+    { regions: [[0.2, 0.4, 0.9, 0.2]] },
+    { rows: 0 },
+    { mode: 'fake' },
+  ]) {
+    assert.throws(
+      () => validate({ ...p, layers: [{ ...l, ...bad }] }, { noVoice: true }),
+      /dashboard/,
+    )
+  }
+})
+import { withFlowEnding } from './flow-ending.mjs'
+test('Flow ends on the last frame and packages the supplied portrait', () => {
+  const p = showcase()
+  const result = withFlowEnding(p)
+  const flow = result.layers.find((l) => l.type === 'Flow')
+  assert.equal(flow.start + flow.duration, result.seconds)
+  assert.equal(flow.screen, true)
+  assert.equal(flow.text, '')
+  assert.ok(
+    assets(result).includes(
+      fs.existsSync('public/flow-portrait.png')
+        ? 'flow-portrait.png'
+        : 'assets/visuals/parts-mark.svg',
+    ),
+  )
+  assert.equal(validate(result, { noVoice: true }).voices, 0)
+  assert.ok(!p.layers.includes(flow))
+})
+import {
+  svgPart,
+  vectorPart,
+  vectorScene,
+  vectorShowcase,
+  vectorPose,
+  wordSvg,
+} from './api.mjs'
+import { animatePart } from './svg-export.mjs'
 
-test('product example contains every shot, timed narration and editable foreground layers', () => {
-  const p = productShowcase()
-  assert.equal(validate(p).voices, 6)
+test('SVG pieces use a shared drawing board with separate transforms and timing', () => {
+  const p = vectorShowcase()
+  const summary = validate(p, { noVoice: true })
+  assert.equal(summary.seconds, 7)
+  assert.equal(p.layers.filter((l) => l.type === 'Vector').length, 31)
+  const characters = vectorScene(1, {
+    group: 'left',
+    words: false,
+    effects: false,
+  })
+  assert.ok(characters.every((l) => l.text.startsWith('left-') && l.start >= 1))
+  const a = svgPart('a.svg', [100, 50, 40, 80], 0, {
+    unit: 2,
+    originX: 40,
+    originY: 20,
+  })
+  assert.deepEqual([a.x, a.y, a.width], [280, 200, 80])
+  const b = vectorPart('left-head', 0, { amount: 20 })
+  assert.equal(vectorPart('left-head').amount, 4)
+  assert.ok(Math.abs(vectorPose(b, 1).angle - 20) < 0.001)
+  assert.throws(() => vectorPart('absent'))
+  assert.throws(
+    () => validate({ ...p, layers: [{ ...b, period: 0 }] }, { noVoice: true }),
+    /SVG motion/,
+  )
+})
+test('SVG loops stay in phase across a timeline split', () => {
+  const l = vectorPart('left-arm', 1, { period: 1.7, phase: 0.15 })
+  const [, right] = splitClip(l, 2.5)
+  for (const t of [0, 0.2, 0.8, 1.2])
+    assert.ok(
+      Math.abs(vectorPose(l, t + 1.5).angle - vectorPose(right, t).angle) <
+        1e-7,
+    )
+})
+test('SVG word output preserves case-sensitive attributes and encodes user copy', () => {
+  const l = layer('Vector', 0, {
+    text: 'design & <code>',
+    loop: 'Float',
+    period: 1,
+    amount: 10,
+    duration: 1,
+  })
+  const svg = wordSvg(l)
+  assert.ok(svg.includes('textLength=') && svg.includes('lengthAdjust='))
+  assert.ok(svg.includes('design &amp; &lt;code&gt;'))
+  const frames = animatePart(l, svg)
+  assert.ok(frames.includes('type="translate"'))
+  const values = frames
+    .match(/type="translate"[^>]*values="([^"]*)"/)[1]
+    .split(';')
+  assert.equal(values.length, 30)
+  assert.notEqual(values[0], values[8])
+  assert.ok(frames.includes(Buffer.from(svg).toString('base64')))
+})
+
+test('product example contains every shot, optional narration and editable foreground layers', () => {
+  assert.equal(validate(productShowcase(), { noVoice: true }).voices, 0)
+  const p = productShowcase({ voice: previewClips() })
+  assert.equal(voiceClips(p).length, 1)
   assert.deepEqual(
     p.layers.filter((l) => l.type === 'Product3D').map((l) => l.shot),
     productShots,
@@ -50,7 +171,7 @@ test('product example contains every shot, timed narration and editable foregrou
     assert.ok(
       p.layers.some(
         (l) =>
-          l.src === 'nova-fx-click.wav' &&
+          l.src === 'assets/effects/nova-fx-click.wav' &&
           Math.abs(l.start - cursor.start - cursor.clickAt) < 0.01,
       ),
     )
@@ -124,11 +245,28 @@ test('3D asset collection and geometry validation apply to both output paths', (
     )
 })
 
-test('narrated sample contains actual recordings and timed captions for every beat', () => {
-  const p = showcase()
-  assert.equal(validate(p).voices, 6)
+function previewClips() {
+  return [
+    {
+      type: 'Audio',
+      bus: 'Voice',
+      src: 'fixture.wav',
+      transcript: 'Example',
+      start: 0,
+      duration: 1,
+    },
+    { type: 'Caption', text: 'Example', start: 0, duration: 1 },
+  ]
+}
+test('preview requires no recordings and accepts project-specific captions and voice', () => {
+  const demo = showcase()
+  assert.equal(validate(demo, { noVoice: true }).voices, 0)
+  assert.ok(demo.layers.some((l) => l.type === 'Caption'))
+  assert.ok(demo.layers.some((l) => l.bus === 'Effects'))
+  assert.throws(() => validate(demo), /No audible Voice/)
+  const p = showcase([previewClips()])
+  assert.equal(voiceClips(p).length, 1)
   for (const v of voiceClips(p)) {
-    assert.ok(fs.statSync('public/' + v.src).size > 4096)
     const text = p.layers
       .filter(
         (l) =>
@@ -146,8 +284,20 @@ test('silent, muted and effects-only timelines stop unless intentional', () => {
   for (const clips of [
     [sound('click', 0)],
     scene(0, 0, true, false),
-    [layer('Audio', 0, { src: 'node-loop.mp3', volume: 0 })],
-    [layer('Audio', 0, { src: 'node-loop.mp3', hidden: true })],
+    [
+      layer('Audio', 0, {
+        src: 'assets/effects/nova-fx-click.wav',
+        bus: 'Voice',
+        volume: 0,
+      }),
+    ],
+    [
+      layer('Audio', 0, {
+        src: 'assets/effects/nova-fx-click.wav',
+        bus: 'Voice',
+        hidden: true,
+      }),
+    ],
   ]) {
     const p = { ...blank, layers: clips }
     assert.throws(() => validate(p), /No audible Voice/)
@@ -159,9 +309,15 @@ test('silent, muted and effects-only timelines stop unless intentional', () => {
   )
 })
 test('legacy migration and revision preserve source, are idempotent, reject future schema', () => {
-  const source = JSON.parse(fs.readFileSync('nodejs.json'))
+  const source = {
+    seconds: 5,
+    layers: [
+      { type: 'Text', id: 'node3', start: 0, text: 'old' },
+      { type: 'Audio', start: 0, src: 'node-loop.mp3' },
+    ],
+  }
   const p = migrate(source)
-  assert.equal(validate(p).voices, 1)
+  assert.equal(voiceClips(p).length, 1)
   assert.equal(source.schemaVersion, undefined)
   assert.deepEqual(migrate(p), p)
   assert.throws(() => migrate({ ...p, schemaVersion: 999 }))
@@ -213,4 +369,264 @@ test('broken media, overrun and duplicate layers fail before encoding', () => {
       }),
     /invalid public/,
   )
+})
+test('external mode blocks both speech engines but retains existing voice clips', async () => {
+  const { audioMode, narrate, voiceClips } = await import('./api.mjs')
+  const previous = process.env.NOVA_EXTERNAL_AUDIO
+  try {
+    process.env.NOVA_EXTERNAL_AUDIO = '1'
+    assert.equal(audioMode(), 'external')
+    for (const engine of ['windows', 'edge'])
+      await assert.rejects(narrate({ text: '', engine }), /External audio only/)
+    assert.equal(voiceClips(showcase([previewClips()])).length, 1)
+  } finally {
+    if (previous === undefined) delete process.env.NOVA_EXTERNAL_AUDIO
+    else process.env.NOVA_EXTERNAL_AUDIO = previous
+  }
+})
+test('motion parts produce independent editable layers and reusable keys', async () => {
+  const {
+    atom,
+    atoms,
+    assemble,
+    assemblies,
+    atomReel,
+    reusePart,
+    moves,
+    motionKeys,
+  } = await import('./api.mjs')
+  const p = atomReel()
+  assert.equal(validate(p, { noVoice: true }).seconds, 16)
+  assert.equal(new Set(p.layers.map((l) => l.id)).size, p.layers.length)
+  for (const name of Object.keys(atoms)) assert.equal(atom(name, 2).start, 2)
+  for (const name of assemblies) {
+    const layers = assemble(name, 3, { duration: 5 })
+    assert.ok(
+      layers.every((l) => l.start >= 3 && l.start + l.duration <= 8.001),
+    )
+  }
+  const original = atom('Avatar')
+  for (const move of moves) {
+    const keys = motionKeys(original, move)
+    assert.equal(keys.at(-1).t, original.duration)
+    assert.ok(keys.every((k) => Object.values(k).every(Number.isFinite)))
+  }
+  const copy = reusePart(original, 2)
+  copy.keys[0].y = 1
+  assert.notEqual(copy.keys[0].y, original.keys[0].y)
+  assert.notEqual(copy.id, original.id)
+  assert.equal(copy.start, 2)
+  assert.equal(p.layers.filter((l) => l.text === 'Bar').length, 26)
+  assert.throws(() => atom('missing'))
+})
+test('shape dimensions interpolate, validate and survive a timeline split', () => {
+  const box = layer('Box', 0, {
+    width: 100,
+    height: 20,
+    keys: [{ t: 2, width: 400, height: 180 }],
+  })
+  const mid = pose(box, 1)
+  assert.equal(mid.width, 250)
+  assert.equal(mid.height, 100)
+  const [a, b] = splitClip(box, 1)
+  assert.deepEqual(pose(a, 1), pose(b, 0))
+  assert.throws(
+    () =>
+      validate(
+        { ...blank, layers: [{ ...box, keys: [{ t: 1, height: -1 }] }] },
+        { noVoice: true },
+      ),
+    /dimensions/,
+  )
+})
+test('motion reel carries the waveform and portraits across edits', async () => {
+  const { atomReel } = await import('./api.mjs')
+  const { layers } = atomReel({ withSound: false })
+  assert.ok(!layers.some((l) => l.type === 'Audio'))
+  const bars = layers.filter((l) => l.text === 'Bar')
+  for (const [i, bar] of bars.entries()) {
+    const before = layers.find((l) => l.text === 'Level ' + (i + 1))
+    assert.deepEqual(pose(before, 4), pose(bar, 0))
+    assert.ok(new Set(bar.keys.map((k) => k.height)).size > 20)
+  }
+  const people = layers.filter((l) => l.text.startsWith('Profile '))
+  assert.equal(people.length, 12)
+  for (const person of people.filter((l) => l.start === 8)) {
+    const next = people.find((l) => l.start === 12 && l.text === person.text)
+    assert.equal(person.src, next.src)
+    assert.deepEqual(pose(person, 4), pose(next, 0))
+  }
+  for (let f = 0; f < 240; f++) {
+    const points = people
+      .filter((l) => l.start === (f < 120 ? 8 : 12))
+      .map((l) => pose(l, (f % 120) / 30))
+    points.forEach((a, i) => {
+      for (const b of points.slice(i + 1))
+        if (a.opacity * b.opacity > 0.35)
+          assert.ok(
+            Math.hypot(a.x - b.x, a.y - b.y) >= 68 * (a.scale + b.scale),
+            'Portrait collision at ' + f,
+          )
+    })
+  }
+})
+test('library isolates projects and restricts reusable copies to reviewed art and effects', async () => {
+  const { importAsset, listAssets, mediaClip, shareAsset } =
+    await import('./api.mjs')
+  const { copyAssets } = await import('./asset-library.mjs')
+  const { assetKind, canShare } = await import('../asset-refs.mjs')
+  const root = process.cwd()
+  const path = await import('node:path')
+  fs.mkdirSync('out', { recursive: true })
+  const work = fs.mkdtempSync(path.resolve('out', 'library-test-'))
+  const source = path.resolve('public/assets/effects/nova-fx-click.wav')
+  try {
+    process.chdir(work)
+    const scope = 'alpha'
+    fs.writeFileSync(
+      'pin.svg',
+      '<svg xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>',
+    )
+    const pic = mediaClip('pin.svg', { scope })
+    const fx = mediaClip(source, { scope, bus: 'Effects' })
+    const spoken = layer('Audio', 0, {
+      bus: 'Voice',
+      src: importAsset(source, { scope, bus: 'Voice' }),
+    })
+    const project = { ...blank, assetScope: scope, layers: [pic, fx, spoken] }
+    assert.equal(validate(project).files, 3)
+    assert.ok(listAssets('alpha').includes(pic.art))
+    assert.deepEqual(listAssets('beta'), [])
+    assert.throws(
+      () => validate({ ...project, assetScope: 'beta' }),
+      /invalid public/,
+    )
+    assert.throws(() => importAsset(spoken.src, { scope: 'beta' }))
+    assert.throws(() => shareAsset(project, spoken.id), /Voice/)
+    assert.equal(canShare(project, { ...spoken, bus: 'Effects' }), false)
+    assert.equal(
+      canShare({ ...project, layers: [fx, { ...fx, bus: 'Bed' }] }, fx),
+      false,
+    )
+    for (const src of [
+      'private/beta/a.svg',
+      'assets/visuals/voice.mp3',
+      'assets/effects/song.mp4',
+      'assets/../pin.svg',
+      '../secret.png',
+      'private/alpha/../x.png',
+      'private/alpha/a\\b.svg',
+    ])
+      assert.equal(assetKind(src, scope), null)
+    const { withBackgroundMusic, musicClips } = await import('./api.mjs')
+    const { analyzeVoices } = await import('./voice-activity.mjs')
+    const scored = withBackgroundMusic(project, source, { max: 0.28 })
+    const track = musicClips(scored)[0]
+    assert.equal(track.duration, project.seconds)
+    assert.match(track.src, /^private\/alpha\/bed-/)
+    assert.equal(scored.mix.Bed, 0.28)
+    assert.equal(mediaClip(track.src, { scope }).bus, 'Bed')
+    assert.throws(() => shareAsset(scored, track.id))
+    assert.throws(
+      () => validate({ ...scored, mix: { Bed: 1.2 } }),
+      /music maximum/,
+    )
+    assert.ok((await analyzeVoices([spoken.src], scope))[spoken.src].length)
+    const copy = shareAsset(project, pic.id)
+    assert.ok(copy.startsWith('assets/visuals/'))
+    assert.equal(shareAsset(project, pic.id), copy)
+    assert.equal(
+      fs.readFileSync('public/' + copy, 'utf8'),
+      fs.readFileSync(pic.art, 'utf8'),
+    )
+    const effect = shareAsset(project, fx.id)
+    assert.ok(effect.startsWith('assets/effects/'))
+    assert.equal(mediaClip(effect, { scope: 'beta' }).bus, 'Effects')
+    assert.deepEqual(listAssets('beta').sort(), [copy, effect].sort())
+    copyAssets(project, 'packed')
+    assert.ok(fs.existsSync('packed/' + spoken.src))
+    assert.ok(!fs.existsSync('packed/public/' + spoken.src))
+    assert.ok(fs.existsSync(spoken.src))
+  } finally {
+    process.chdir(root)
+    if (
+      path.dirname(work) === path.resolve('out') &&
+      path.basename(work).startsWith('library-test-')
+    )
+      fs.rmSync(work, { recursive: true, force: true })
+  }
+})
+
+import { interfaceReel, interfaceScene, interfaceScenes } from './api.mjs'
+test('interface sequence retimes independent layers and keeps effects inside the edit', () => {
+  const reel = interfaceReel()
+  assert.equal(validate(reel, { noVoice: true }).seconds, 337 / 30)
+  assert.ok(assets(reel).includes('assets/visuals/westminster-dusk.jpg'))
+  assert.ok(
+    reel.layers
+      .filter((l) => l.type === 'Audio')
+      .every((l) => l.bus === 'Effects'),
+  )
+  for (const name of Object.keys(interfaceScenes)) {
+    for (const duration of [1.5, 6]) {
+      const layers = interfaceScene(name, 2, { duration })
+      validate({ ...blank, seconds: 2 + duration, layers }, { noVoice: true })
+      for (const l of layers) {
+        assert.ok(l.start >= 2)
+        assert.ok(
+          l.keys.every(
+            (k, i) =>
+              k.t <= l.duration + 0.00001 && (!i || k.t > l.keys[i - 1].t),
+          ),
+        )
+      }
+    }
+  }
+  const clean = interfaceReel({
+    withSound: false,
+    backdrop: false,
+    photo: 'nova-catalog.png',
+  })
+  assert.deepEqual(assets(clean), ['nova-catalog.png'])
+  assert.ok(!clean.layers.some((l) => l.text === 'Backdrop'))
+  assert.throws(() => interfaceScene('Unknown'))
+  assert.throws(() => interfaceScene('Calendar', 0, { day: '32' }))
+})
+test('the resize cursor follows the moving left edge and the call tray joins the dock', () => {
+  const dock = interfaceScene('Gallery')
+  const photo = dock.find((l) => l.text === 'Gallery photo')
+  const handle = dock.find((l) => l.glyph === 'Horizontal')
+  const at = (l, f) => pose(l, f / 30 - l.start)
+  for (let f = 119; f < 145; f++) {
+    const rect = at(photo, f)
+    assert.ok(Math.abs(rect.x - rect.width / 2 - at(handle, f).x) < 0.001)
+  }
+  const tray = interfaceScene('Call').find((l) => l.text === 'Call tray')
+  assert.deepEqual(
+    at(tray, 95),
+    at(
+      dock.find((l) => l.text === 'App dock'),
+      0,
+    ),
+  )
+  assert.equal(
+    at(
+      dock.find((l) => l.glyph === 'Music'),
+      34,
+    ).hot,
+    1,
+  )
+})
+test('tile and control validation checks keyed fields, image type and glyph', () => {
+  for (const l of [
+    layer('Tile', 0, { art: 'assets/effects/nova-fx-pop.wav' }),
+    layer('Tile', 0, { keys: [{ t: 1, radius: -1 }] }),
+    layer('Control', 0, { glyph: 'invalid' }),
+    layer('Control', 0, { keys: [{ t: 1, hot: 2 }] }),
+  ]) {
+    assert.throws(
+      () => validate({ ...blank, layers: [l] }, { noVoice: true }),
+      /Invalid (tile|control)/,
+    )
+  }
 })

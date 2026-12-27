@@ -13,7 +13,7 @@ export function cue(name, start, gain = 0.45) {
   return {
     type: 'Audio',
     text,
-    src: 'nova-fx-' + name + '.wav',
+    src: 'assets/effects/nova-fx-' + name + '.wav',
     start: Math.max(0, start),
     volume: gain,
     duration,

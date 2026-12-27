@@ -1,8 +1,11 @@
 import { blank, layer, sound } from './model.mjs'
-import voice from './examples/product-voice.json' with { type: 'json' }
 
 // Each shot overlaps its predecessor by 12 frames for the incoming mask.
-export function productShowcase({ withVoice = true, withSound = true } = {}) {
+export function productShowcase({
+  voice = [],
+  withVoice = true,
+  withSound = true,
+} = {}) {
   const layers = []
   const shot = (
     shot,

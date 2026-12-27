@@ -97,5 +97,6 @@ for (const [name, [, duration]] of Object.entries(cues)) {
   samples.forEach((v, i) =>
     wav.writeInt16LE(Math.round((22500 * v) / peak), 44 + i * 2),
   )
-  fs.writeFileSync('public/nova-fx-' + name + '.wav', wav)
+  fs.mkdirSync('public/assets/effects',{recursive:true})
+  fs.writeFileSync('public/assets/effects/nova-fx-'' + name + '.wav', wav)
 }

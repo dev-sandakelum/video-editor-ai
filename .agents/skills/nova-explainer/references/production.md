@@ -6,7 +6,7 @@ All paths below are relative to the repository root. No UI steps. Node 22.14 or 
 ```powershell
 node studio.mjs help
 node studio.mjs new projects/parcel.mjs
-node studio.mjs inspect nodejs.json
+node studio.mjs inspect project.json
 node studio.mjs check projects/parcel.mjs
 node studio.mjs build projects/parcel.mjs --out out/parcel-v1
 node studio.mjs still out/parcel-v1/project.json --at 1.25 --draft
@@ -14,16 +14,21 @@ node studio.mjs render out/parcel-v1/project.json --draft
 node studio.mjs render out/parcel-v1/project.json --out out/parcel-final
 node studio.mjs verify out/parcel-final/film.mp4 out/parcel-final/project.json
 node studio.mjs pack out/parcel-final/project.json --out out/parcel-package
+node studio.mjs svg demo:svg
 ```
 
 - Edit the new script before production. New refuses to replace existing scripts. Use distinct paths for revisions. Without --out each command creates its own timestamped directory when it produces files.
 - SOURCE can be a plain JSON project, {project: ...} props or a trusted .mjs exporting a default object, promise or function returning a project. Importing a module runs its code even during inspect. Freeze a build once to keep generated IDs stable, avoid repeated TTS and check exactly what will render. Use JSON for untrusted inputs and inspect as data.
-- Inspect lists IDs, timing, text and assets. Check verifies schema, layer types, IDs, numeric bounds, files, caption timings and voice routing. Build and upgrade write editable JSON without requiring narration. Still writes frame.png. Render writes project.json, props.json, film.mp4 and report.json. --draft halves resolution and preserves frame rate. Verify checks an existing movie against an optional project. Pack copies referenced files under public beside the project, including artwork and default catalog sheet. Transfer to a compatible Nova installation and keep filenames unchanged. Source scripts and dependencies are separate.
-- To apply an older timeline use `node studio.mjs upgrade nodejs.json --out out/node-upgraded`. Untagged audio defaults to Media except the bundled Node narration. Assign real speech to Voice explicitly. Preserve sources.
+- Inspect lists IDs, timing, text and assets. Check verifies schema, layer types, IDs, numeric bounds, files, caption timings and voice routing. Build and upgrade write editable JSON without requiring narration. Still writes frame.png. Render writes project.json, props.json, film.mp4 and report.json. --draft halves resolution and preserves frame rate. Verify checks an existing movie against an optional project. Pack preserves the public and private paths of referenced files beside the project, including artwork and default catalog sheet. Transfer to a compatible Nova installation and keep filenames unchanged. Source scripts and dependencies are separate.
+- To apply an older timeline use `node studio.mjs upgrade old.json --out out/upgraded`. Untagged audio defaults to Media except the legacy node-loop.mp3 filename. Assign real speech to Voice explicitly. Preserve sources.
 - If renders fail, read the error and check the asset, executable, text lengths, time bounds or speech setup. Keep the failed report, address the underlying cause and re-render to a fresh directory. Never suppress verification to pass a narrated brief.
 
+## Music
+
+Use `node studio.mjs music SOURCE FILE [--max 0.30] [--id BED_ID] [--out FOLDER]` to import or replace music in a fresh editable JSON output. Omit --max on replacements. See [Music and speech](voice.md#background-music).
+
 ## Author and edit
-Examples use a direct child of projects/. See examples/start.mjs for an offline starter, examples/showcase.mjs for the complete demo and examples/revise.mjs for a working re-edit. Use original script and assets appropriate to the topic. Avoid unchanged example copy.
+The new command creates a project script from studio/start.template. Replace its text and visuals before running it. Use demo:motion to inspect an editable preview in memory. For edits, load an existing project and use revise() with a layer ID.
 
 ```js
 import {blank,layer,scene,sound,narrate} from '../studio/api.mjs'
@@ -39,6 +44,8 @@ export default {...blank,name:'A cache hit',seconds,layers:[
 Read files with readFileSync and JSON.parse. Migrate before editing. Use revise(project,id,{...fields}) for a copy with one change, a function returning a patch for calculated changes or null to remove. Change order with array splice and insert. Duplicate via structuredClone plus a new unique id. Use splitClip(layer, absoluteTime) for source cuts and simple keys. It returns two objects. Insert both in place of the original and shift other tracks explicitly for a ripple edit. Recalculate captions for cut speech. Animated widget phases restart on a split. Rebuild their animation if continuous motion is required. Keep transcript, duration and audio in sync.
 
 ## Import, cut and transcribe
+
+SVG is also supported. mediaClip imports a local SVG as a Vector layer using art. In the editor, Build → SVG illustration inserts the study or its cutouts, and Media accepts individual SVGs. The svg command packages the project and writes one static and one standalone animation per visible Vector. See the project SVG skill for playback limits.
 ```js
 import {blank,mediaClip,transcribeClip} from '../studio/api.mjs'
 const clip = mediaClip('recordings/talk.mp4', {
@@ -48,9 +55,12 @@ const captions = transcribeClip(clip,{group:3})
 export default {...blank,name:'Excerpt',seconds:8,layers:[clip,...captions]}
 ```
 
-mediaClip copies a local asset to public with a content-based name, probes duration, and creates a layer. Use importAsset(file) for a plain filename usable by art or satellites. Commands import and transcribe accept a local file and print JSON. Inputs supported by the importer are mp4, webm, mov, wav, mp3, m4a, ogg, png, jpg, jpeg, webp and gif. Use H.264/AAC MP4, WAV/MP3 and PNG/JPEG/WebP for predictable preview and export. Transcode unsupported browser codecs. Verify any animation in animated-image sources. Trim by offset/duration or create a separate file using the FFmpeg skill. Preserve the original.
+Follow [Asset library](assets.md) on every project. mediaClip imports new local assets into project storage, probes duration, and creates a layer. Use importAsset(file) for an asset reference usable by art or satellites. Commands import and transcribe accept a local file and print JSON. Inputs supported by the importer are mp4, webm, mov, wav, mp3, m4a, ogg, png, jpg, jpeg, webp and gif. Use H.264/AAC MP4, WAV/MP3 and PNG/JPEG/WebP for predictable preview and export. Transcode unsupported browser codecs. Verify any animation in animated-image sources. Trim by offset/duration or create a separate file using the FFmpeg skill. Preserve the original.
 
 ## Other surfaces
+
+For workspace settings, demos and project recipes read [Editor and examples](editor.md).
 - HyperFrames: edit motion/index.html, lint with `node node_modules/hyperframes/bin/hyperframes.mjs lint motion`, render with `node --import ./paths.mjs node_modules/hyperframes/bin/hyperframes.mjs render motion -o out/unique.mp4 --fps 30 --workers 2`, then import with mediaClip. HTML remains editable separately.
-- Optional browser: npm start serves the same Film at 127.0.0.1 port 4173. ?sample=1 opens the narrated example. Open JSON reads plain project.json. Build inserts graphics, effects and scenes. Media imports and reuses local files. Sound previews cues and manages the mixer. Layers searches, hides and selects. Inspector edits fields and keys. Timeline scrubs, zooms, trims and splits. Save replaces root project.json after copying the previous file to out/previous.json. Existing browser tabs can have unsaved state. CLI outputs remain separate.
+- Optional browser: npm start serves the same Film at 127.0.0.1 port 4173. ?sample=1 opens the motion preview. Open JSON reads plain project.json. Build inserts graphics, effects and scenes. Media imports and reuses local files. Sound previews cues and manages the mixer. Layers searches, hides and selects. Inspector edits fields and keys. Timeline scrubs, zooms, trims and splits. Save replaces root project.json after copying the previous file to out/previous.json. Existing browser tabs can have unsaved state. CLI outputs remain separate.
 - Legacy: story.json, index.jsx, voice.ps1 and npm run legacy/voice/demo/export belong to the earlier preset. They do not export the layer editor. Use those only for an explicit legacy request.
+- `node studio.mjs audio-mode [external|auto]` reads or changes the workspace narration setting. See voice.md.

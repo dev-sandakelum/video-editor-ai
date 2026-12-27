@@ -37,7 +37,7 @@ export function splitTimelineClip(l, at) {
   if (l.type === 'Caption' && l.times)
     throw Error('Rebuild timed caption phrases with captions()')
   const cut = pose(l, d)
-  const spatial = l.type === 'Product3D' || l.type === 'Card3D'
+  const spatial = ['Product3D', 'Card3D', 'Dashboard'].includes(l.type)
   const clock = spatial ? { cycle: l.cycle || l.duration } : {}
   return [
     {
@@ -54,6 +54,7 @@ export function splitTimelineClip(l, at) {
       ...cut,
       ...(spatial && l.motion !== false ? { phase: progress(l, d) } : {}),
       ...(l.type === 'Pointer' ? { clickAt: l.clickAt - d } : {}),
+      ...(l.type === 'Vector' ? { phase: (l.phase + d / l.period) % 1 } : {}),
       id: crypto.randomUUID(),
       start: round(l.start + d),
       duration: l.duration - d,
