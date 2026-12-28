@@ -50,6 +50,8 @@ const inventory =
     'Parts · ' + Object.keys(api.atoms).join(', '),
     'Layouts · ' + api.assemblies.join(', '),
     'Moves · ' + api.moves.join(', '),
+    '## Social and app icons',
+    Object.keys(api.socialIcons).join(', '),
     '## SVG illustration',
     'Motions · ' + api.loops.join(', '),
     'Cutouts · ' + api.vectorParts.map((p) => p.name).join(', '),
@@ -104,9 +106,10 @@ const standalone = new Set(
     .filter((line) => line.startsWith('- '))
     .map((line) => line.slice(2).trim()),
 )
-const guides = [
+const guidePaths = [
   ...assetIndex.matchAll(/\]\((assemblies\/[a-z0-9_-]+\.md)\)/g),
-].map(([, guide]) => read('public/assets/' + guide))
+].map(([, guide]) => guide)
+const guides = guidePaths.map((guide) => read('public/assets/' + guide))
 const visuals = new Set(fs.readdirSync('public/assets/visuals'))
 const parts = new Set(
   guides.flatMap((guide) => guide.split(/[^a-zA-Z0-9_.-]+/)),
@@ -122,6 +125,63 @@ for (const name of visuals) {
 for (const name of standalone)
   if (!visuals.has(name) || parts.has(name))
     throw Error('Check standalone visual entry for ' + name)
+
+// The usage guides are handwritten. Verify their lookup keys against public
+// media and runtime helpers without scanning any project's private directory.
+const catalog = read(dir + 'references/asset-catalog.md')
+const icons = read(dir + 'references/social-icons.md')
+const recipes = read(dir + 'references/video-recipes.md')
+const shared = new Set(api.listAssets())
+const documented = new Set()
+function record(ref) {
+  if (!shared.has(ref)) throw Error('Unknown shared asset ' + ref)
+  documented.add(ref)
+}
+for (const guide of guidePaths)
+  if (!catalog.includes('public/assets/' + guide + ')'))
+    throw Error('Link ' + guide + ' from asset-catalog.md')
+for (const name of visuals)
+  if (parts.has(name)) record('assets/visuals/' + name)
+for (const { name, art } of api.vectorParts)
+  if (!documented.has(art) || art !== 'assets/visuals/study-' + name + '.svg')
+    throw Error('Check assembly file and vector ID for ' + name)
+for (const [id, { name, src }] of Object.entries(api.socialIcons)) {
+  if (!icons.includes(`| ${id} | ${name} | ${path.basename(src)} |`))
+    throw Error('Update social-icons.md for ' + id)
+  record(src)
+}
+const rows = new Map()
+for (const line of catalog.split('\n')) {
+  const [, file, helper, usage] = line.split('|').map((part) => part.trim())
+  if (!file || !/^[\w-]+\.\w+$/.test(file)) continue
+  if (!helper || !usage) throw Error('Missing usage for ' + file)
+  const category = shared.has('assets/effects/' + file) ? 'effects' : 'visuals'
+  record('assets/' + category + '/' + file)
+  rows.set(file, { helper, usage })
+}
+for (const [id, { src }] of Object.entries(api.mcpGraphics))
+  if (rows.get(path.basename(src))?.helper !== id)
+    throw Error('Document MCP graphic ' + id + ' in asset-catalog.md')
+for (const [name, [type, options]] of Object.entries(api.atoms))
+  if (type === 'Image' && rows.get(path.basename(options.src))?.helper !== name)
+    throw Error('Document the ' + name + ' atom in asset-catalog.md')
+for (const [key, [, seconds]] of Object.entries(api.cues)) {
+  const row = rows.get(path.basename(api.sound(key, 0).src))
+  if (row?.helper !== key || Number(row.usage) !== seconds)
+    throw Error(
+      'Update the cue and duration for ' + key + ' in asset-catalog.md',
+    )
+}
+for (const ref of shared)
+  if (!documented.has(ref)) throw Error('Add usage guidance for ' + ref)
+const previews = new Set(help.match(/demo:[\w-]+/g))
+const examples = new Set(recipes.match(/demo:[\w-]+/g))
+for (const name of previews)
+  if (!examples.has(name))
+    throw Error('Document ' + name + ' in video-recipes.md')
+for (const name of examples)
+  if (!previews.has(name))
+    throw Error('Unknown preview in video-recipes.md: ' + name)
 for (const file of ['CLAUDE.md', 'AGENTS.md', 'GEMINI.md']) {
   if (
     !read(file).includes('public/assets/README.md') ||
@@ -136,5 +196,9 @@ console.log(
     version +
     ' in sync · ' +
     Object.keys(api.presets).length +
-    ' layer types',
+    ' layer types · ' +
+    shared.size +
+    ' shared assets · ' +
+    previews.size +
+    ' previews',
 )

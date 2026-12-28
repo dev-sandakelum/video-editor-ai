@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="650" viewBox="0 0 900 650">
+
+  <defs>
+    <filter id="sh2" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#111526" flood-opacity="0.08"/>
+    </filter>
+    <linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2244e3"/>
+      <stop offset="100%" stop-color="#1124b8"/>
+    </linearGradient>
+  </defs>
+  <!-- Top: MCP Host -->
+  <g filter="url(#sh2)">
+    <rect x="90" y="34" width="720" height="176" rx="38" fill="#ffffff" stroke="#d5dcf0" stroke-width="3"/>
+    <rect x="128" y="64" width="144" height="44" rx="22" fill="#e8edff"/>
+    <text x="200" y="94" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="22" font-weight="800" fill="#1935bf">MCP HOST</text>
+    <text x="128" y="152" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="34" font-weight="800" fill="#111526">AI App / Assistant / IDE</text>
+    <text x="128" y="186" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="22" font-weight="500" fill="#5e657d">Coordinates models, UX &amp; permissions</text>
+  </g>
+  <!-- Connectors Host -> Clients -->
+  <line x1="270" y1="210" x2="270" y2="278" stroke="#1935bf" stroke-width="6" stroke-linecap="round"/>
+  <line x1="450" y1="210" x2="450" y2="278" stroke="#1935bf" stroke-width="6" stroke-linecap="round"/>
+  <line x1="630" y1="210" x2="630" y2="278" stroke="#1935bf" stroke-width="6" stroke-linecap="round"/>
+  <!-- Middle: MCP Clients -->
+  <g filter="url(#sh2)">
+    <rect x="150" y="278" width="204" height="92" rx="28" fill="url(#hubGrad)"/>
+    <text x="252" y="320" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" font-weight="800" fill="#ffffff">Client 1</text>
+    <text x="252" y="348" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" fill="#cad6ff">1:1 Session</text>
+    <rect x="348" y="278" width="204" height="92" rx="28" fill="url(#hubGrad)"/>
+    <text x="450" y="320" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" font-weight="800" fill="#ffffff">Client 2</text>
+    <text x="450" y="348" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" fill="#cad6ff">1:1 Session</text>
+    <rect x="546" y="278" width="204" height="92" rx="28" fill="url(#hubGrad)"/>
+    <text x="648" y="320" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" font-weight="800" fill="#ffffff">Client 3</text>
+    <text x="648" y="348" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="500" fill="#cad6ff">1:1 Session</text>
+  </g>
+  <!-- Protocol band -->
+  <rect x="114" y="408" width="672" height="46" rx="23" fill="#e8edff"/>
+  <text x="450" y="439" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="21" font-weight="800" fill="#1935bf" letter-spacing="2">JSON-RPC 2.0  ·  STDIO OR STREAMABLE HTTP</text>
+  <!-- Connectors Clients -> Servers -->
+  <line x1="252" y1="370" x2="252" y2="408" stroke="#1935bf" stroke-width="5"/>
+  <line x1="450" y1="370" x2="450" y2="408" stroke="#1935bf" stroke-width="5"/>
+  <line x1="648" y1="370" x2="648" y2="408" stroke="#1935bf" stroke-width="5"/>
+  <line x1="252" y1="454" x2="252" y2="492" stroke="#139a68" stroke-width="5"/>
+  <line x1="450" y1="454" x2="450" y2="492" stroke="#139a68" stroke-width="5"/>
+  <line x1="648" y1="454" x2="648" y2="492" stroke="#139a68" stroke-width="5"/>
+  <!-- Bottom: MCP Servers -->
+  <g filter="url(#sh2)">
+    <rect x="116" y="492" width="212" height="128" rx="32" fill="#f3fbf7" stroke="#96dfc0" stroke-width="3"/>
+    <text x="222" y="546" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" font-weight="800" fill="#0d5b3e">Files Server</text>
+    <text x="222" y="582" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="20" font-weight="500" fill="#2c7a5c">Docs &amp; code</text>
+    <rect x="344" y="492" width="212" height="128" rx="32" fill="#f3fbf7" stroke="#96dfc0" stroke-width="3"/>
+    <text x="450" y="546" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" font-weight="800" fill="#0d5b3e">DB Server</text>
+    <text x="450" y="582" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="20" font-weight="500" fill="#2c7a5c">SQL &amp; records</text>
+    <rect x="572" y="492" width="212" height="128" rx="32" fill="#f3fbf7" stroke="#96dfc0" stroke-width="3"/>
+    <text x="678" y="546" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" font-weight="800" fill="#0d5b3e">API Server</text>
+    <text x="678" y="582" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="20" font-weight="500" fill="#2c7a5c">Git &amp; SaaS</text>
+  </g>
+
+</svg>

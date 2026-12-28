@@ -2,6 +2,8 @@
 
 Use the CLI for unattended work. The browser editor is optional. Run `npm start` from the root and use the printed localhost URL. The default port is 4173. NOVA_PORT selects another port. Restart the server after changing JSX because it bundles the editor at startup.
 
+Use [video recipes](video-recipes.md) to find the right preview and playhead time for a reference. Look up the [asset catalog](asset-catalog.md) for filenames to search in Media or names to search in Build.
+
 ## Starting views
 
 Append one query to the URL. These open examples in memory. Saving can replace the root project, so use separate CLI outputs for revisions.
@@ -20,6 +22,12 @@ Append one query to the URL. These open examples in memory. Saving can replace t
 ## Workspace
 
 Sound → Background music imports a looping track for the current film. Select a clip for replacement if there are multiple songs. Adjust Max volume here and individual clip gain in Inspector. The Music lane displays the automated gain. See [Music and speech](voice.md#background-music).
+
+Media opens on Shared. Filter by MCP, Apps, Parts, Study, Photos or Effects. Search by name, category or filename. Hover or focus a tile to reveal Preview. Use the expand button to inspect an image or play audio or video without inserting it. Click the tile or choose Insert in the preview to add a layer at the playhead.
+
+- MCP adds a [sized Vector](asset-catalog.md#mcp-graphics). Apps adds an individual sticker or a [five-icon animation](social-icons.md#animate-five-apps).
+- Study inserts individual pieces with their original positions, pivots and loops. Insert as layers adds the complete seven-second scene without lettering or effects. Follow the [assembly guide](../../../../public/assets/assemblies/study.md).
+- Parts uses each motion part's native size and movement. Effects inserts a cue on the Effects channel. Import SFX stores a new sound effect privately.
 
 See [Asset library](assets.md) for Media → Private, Shared and In use. Use Inspector → Copy to shared assets after review. Save the project to preserve its private folder ID.
 

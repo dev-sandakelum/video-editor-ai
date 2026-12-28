@@ -5,7 +5,13 @@ description: Animate dashboard screenshots, app icons and chart cards in Nova. U
 
 # Dashboard motion in Nova
 
+Match earlier footage and stills using [video recipes](../nova-explainer/references/video-recipes.md#dashboard-tour). Choose files and independent layers from the [asset catalog](../nova-explainer/references/asset-catalog.md).
+
 Use the [asset library](../nova-explainer/references/assets.md) for private work and approved reusable copies. Work from the project root. Read [Nova production](../nova-explainer/SKILL.md) for exports and speech. The video reference assembles a tilted dashboard, settles into an overview around 2 s, visits the balance, earnings, transactions and team, then pulls back around 13 s and clears the frame. The still reference bends the cards around a tilted cylinder with muted rear faces. Use Tour for the video, Ribbon for the still, or Showcase to combine both. Follow any requested order or motion changes.
+
+For a five-icon animation, use Media → Shared → Apps → Animate apps or call [appStrip](../nova-explainer/references/social-icons.md#animate-five-apps). The third item gets the press.
+
+For Apps and Connect scenes, check the [shared social icons](../nova-explainer/references/social-icons.md) first. Use socialIcons[id].src in satellites with the corresponding labels.
 
 ## Prepare the artwork
 

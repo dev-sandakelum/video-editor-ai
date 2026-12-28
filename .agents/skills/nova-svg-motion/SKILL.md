@@ -8,6 +8,8 @@ description: Draw original layered SVG illustrations, articulate characters arou
 Before adding or changing any shared asset, follow public/assets/README.md. For every new visual, including a single new part, update the asset index. For connected parts, create or update public/assets/assemblies/<set-id>.md with the final filenames, assembly order, positions, pivots and animation example. Read it before reuse. Verify the pose and motion and run npm test before finishing. Only nonverbal sound effects may be shared as audio. Never share voices.
 
 
+Match earlier footage and stills using [video recipes](../nova-explainer/references/video-recipes.md#still-images-and-the-ending). Choose files and independent layers from the [asset catalog](../nova-explainer/references/asset-catalog.md).
+
 Use the [asset library](../nova-explainer/references/assets.md) for private work and approved reusable copies. Work from the Nova project root. Use [Nova Studio](../nova-explainer/SKILL.md) for production, narration, captions and verification. For a code-only example inspect vectorShowcase() in vectors.mjs. Read study-parts.json to find available pieces, drawing bounds and pivots. The skill also works with new artwork.
 
 ## Plan the drawing

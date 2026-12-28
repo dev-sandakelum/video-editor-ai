@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="444" viewBox="0 0 880 444">
+
+  <defs>
+    <filter id="sh3" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#111526" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <!-- Top bar: Before M x N -->
+  <g filter="url(#sh3)">
+    <rect x="32" y="28" width="816" height="170" rx="38" fill="#fff4f2" stroke="#f2b8b0" stroke-width="3"/>
+    <text x="80" y="90" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" font-weight="800" fill="#b42a1d" letter-spacing="1.5">WITHOUT MCP</text>
+    <text x="80" y="150" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="56" font-weight="800" fill="#d43424">10 × 10 = 100</text>
+    <text x="790" y="138" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="26" font-weight="700" fill="#a8362a">custom connectors</text>
+  </g>
+  <!-- Bottom bar: With MCP M + N -->
+  <g filter="url(#sh3)">
+    <rect x="32" y="232" width="816" height="184" rx="38" fill="#f1f5ff" stroke="#9ab0ff" stroke-width="4"/>
+    <text x="80" y="294" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" font-weight="800" fill="#1935bf" letter-spacing="1.5">WITH MCP</text>
+    <text x="80" y="362" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="60" font-weight="800" fill="#1935bf">10 + 10 = 20</text>
+    <rect x="556" y="302" width="248" height="62" rx="31" fill="#139a68"/>
+    <text x="680" y="342" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="26" font-weight="800" fill="#ffffff">80% fewer builds</text>
+  </g>
+
+</svg>

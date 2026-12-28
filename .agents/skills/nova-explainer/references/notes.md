@@ -1,5 +1,17 @@
 # Studio notes
 
+## v2.17.0 · Shared media browser
+
+[Media](editor.md#workspace) opens on the searchable shared catalog. Preview before inserting, add positioned study layers, choose five icons for Apps or use the eight independent [MCP graphics](asset-catalog.md#mcp-graphics). The code equivalents are appStrip and mcpGraphic.
+
+## v2.16.0 · Reuse assets and reference shots
+
+Find the eight source videos by filename or action in [Video recipes](video-recipes.md). It separates observed beats from demo timing and links the still references and Flow ending. The [asset catalog](asset-catalog.md) covers shared visuals and effects with the icon and assembly tables. The skill check verifies coverage when files, cue definitions or previews change.
+
+## v2.15.0 · Social and app icons
+
+Media supports filename and label search. The [icon set](social-icons.md) includes 49 separate transparent PNGs, including two TikTok variants. Use socialIcon for a 160 px Image layer with no corner clipping.
+
 ## v2.14.0 · Automatic background music
 
 Use private Bed audio and keep the user’s maximum across music replacements. The editor and CLI scan Voice locally for pauses. See [Music and speech](voice.md#background-music). The Flow preview uses the shared mark on installations without a local portrait.

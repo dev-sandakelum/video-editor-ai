@@ -1,3 +1,4 @@
+export { mcpGraphics, mcpGraphic, appStrip } from '../shared-media.mjs'
 export {
   blank,
   controlGlyphs,
@@ -82,3 +83,5 @@ export {
   interfaceReel,
   interfaceScenes,
 } from '../interface.mjs'
+
+export { socialIcon, socialIcons } from '../social-icons.mjs'

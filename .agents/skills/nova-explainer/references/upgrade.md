@@ -8,6 +8,12 @@ The canonical skill lives in .agents/skills/nova-explainer. AGENTS.md, CLAUDE.md
 2. New capability: update the engine, then its tests, the correct reference and examples. Layer defaults live in model.mjs, visuals in graphics.jsx and film.jsx, insertion in library.jsx, controls in inspector.jsx and editing in timeline.jsx. Wire the same data to studio/api.mjs. For a new layer, document a bullet starting with the exact type name in layers.md. Include custom asset references in assets() for packing and validation. For voice/cue changes check model.mjs, speech.py, cues.mjs and studio/audio.mjs. For CLI changes update its help and production.md.
 3. Breaking schema update: add a transformation to migrate in studio/project.mjs, bump the schema versions in the model and producers, align readers and add compatibility tests. Migrate to a new directory and compare representative frames and sound with the original. Do not rewrite old project snapshots in place.
 
+## Keep the reuse guides current
+
+- When studying a new reference, record the basename or a safe identifier, verified timing, shot sequence, reusable controls, replacement assets, limitations and frames to inspect in [video recipes](video-recipes.md). Add the demo name and time range to the selection table. Distinguish observations from proposed motion and separate stills from video. Keep private paths and media out.
+- For a new standalone visual or effect add a row starting with the exact filename to the [asset catalog](asset-catalog.md). Give the layer or cue name and a practical use. For app stickers update the [icon table](social-icons.md) and runtime map. For connected parts link the assembly guide from the catalog and asset index. Preserve the filenames in the guide. Update totals and replace obsolete examples when renaming or removing files.
+- Preview a representative combination and inspect the interaction, cut and resting pose. Run the release checks below. Fix missing usage instructions in the handwritten guides.
+
 ## Integration checks
 
 - Keep asset-refs.mjs, studio/asset-store.mjs, studio/asset-library.mjs, editor imports, CLI and server in sync. Test scoped imports, blocked voice copies, silent visuals, deduplication, mixed-source exports and portable packages.

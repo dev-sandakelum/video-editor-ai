@@ -1,3 +1,4 @@
+import { sharedEntry } from './shared-media.mjs'
 import { interfaceReel } from './interface.mjs'
 import { validScope, belongsTo, canShare } from './asset-refs.mjs'
 import { atomReel } from './atoms.mjs'
@@ -76,7 +77,10 @@ function scoped(data) {
 function fileEntry(src) {
   return {
     src,
-    name: localStorage.getItem('nova:' + src) || src.split('/').at(-1),
+    name:
+      sharedEntry(src)?.name ||
+      localStorage.getItem('nova:' + src) ||
+      src.split('/').at(-1),
     type: typeOf(src),
   }
 }
@@ -202,7 +206,12 @@ function Editor({ initial: source }) {
   }, [])
   useEffect(() => {
     const keys = (e) => {
-      if (e.target.matches('input,select,textarea') || busy) return
+      if (
+        e.target.matches('input,select,textarea') ||
+        e.target.closest('dialog') ||
+        busy
+      )
+        return
       if (e.code === 'Space') {
         e.preventDefault()
         player.current.toggle()
@@ -342,6 +351,8 @@ function Editor({ initial: source }) {
     }
   }, [msg])
   async function media(src, type, name = src, bus = 'Media', replaceId) {
+    const entry = sharedEntry(src)
+    if (entry && bus === 'Media') return insert([entry.create(time)])
     if (bus === 'Media' && src.split('/').at(-1).startsWith('bed-')) bus = 'Bed'
     if (
       src.startsWith('assets/effects/') ||

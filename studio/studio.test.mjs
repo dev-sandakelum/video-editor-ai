@@ -630,3 +630,81 @@ test('tile and control validation checks keyed fields, image type and glyph', ()
     )
   }
 })
+
+test('shared sticker sheet provides 49 independent transparent image layers', async () => {
+  const { socialIcons, socialIcon, listAssets } = await import('./api.mjs')
+  const ids = Object.keys(socialIcons)
+  const layers = ids.map((id) => socialIcon(id))
+  assert.equal(ids.length, 49)
+  assert.equal(validate({ ...blank, layers }, { noVoice: true }).files, 49)
+  const library = new Set(listAssets())
+  const guide = fs.readFileSync(
+    '.agents/skills/nova-explainer/references/social-icons.md',
+    'utf8',
+  )
+  for (const clip of layers) {
+    assert.ok(library.has(clip.src))
+    assert.ok(guide.includes(clip.src.split('/').at(-1)))
+    const png = fs.readFileSync('public/' + clip.src)
+    assert.deepEqual(
+      [png.readUInt32BE(16), png.readUInt32BE(20), png[25]],
+      [160, 160, 6],
+    )
+    assert.equal(clip.radius, 0)
+    assert.equal(clip.width, 160)
+  }
+  const a = socialIcon('tiktok', 2, { width: 110, effect: 'Pop' })
+  assert.equal(a.width, 110)
+  assert.equal(a.start, 2)
+  assert.notEqual(a.src, socialIcon('tiktok-alt').src)
+  assert.notEqual(a.id, socialIcon('tiktok').id)
+  assert.throws(() => socialIcon('not-in-sheet'), /Unknown social icon/)
+})
+test('shared browser preserves each graphic, effect and joint at the playhead', async () => {
+  const { sharedEntry, groupMedia } = await import('../shared-media.mjs')
+  const { listAssets, mcpGraphic, mcpGraphics } = await import('./api.mjs')
+  const library = listAssets().map((src) => ({ src }))
+  const groups = groupMedia(library)
+  assert.equal(groups.get('MCP').length, 8)
+  assert.equal(groups.get('Apps').length, 49)
+  assert.equal(groups.get('Study').length, 22)
+  assert.equal(
+    groupMedia(library, 'MCP bridge').get('MCP')[0].src,
+    mcpGraphics.usbc.src,
+  )
+  assert.equal(groupMedia(library, 'MCP', 'Apps').size, 0)
+  assert.equal(sharedEntry('private/test/mcp-arch.svg'), undefined)
+  const layers = library.flatMap(({ src }) => {
+    const item = sharedEntry(src)
+    if (!item) return []
+    const clip = item.create(1.5)
+    assert.equal(clip.start, 1.5)
+    assert.equal(clip.art || clip.src, src)
+    if (clip.type === 'Audio') assert.equal(clip.bus, 'Effects')
+    return [clip]
+  })
+  assert.equal(new Set(layers.map((l) => l.id)).size, layers.length)
+  validate({ ...blank, seconds: 10, layers }, { noVoice: true })
+  const head = sharedEntry('assets/visuals/study-left-head.svg').create(0)
+  assert.deepEqual([head.pivotX, head.pivotY, head.loop], [59, 84, 'Nod'])
+  assert.equal(mcpGraphic('arch', 1).width, 940)
+  assert.throws(() => mcpGraphic('constructor', 1))
+})
+
+test('app strip keeps icon selection order, click target and package references', async () => {
+  const { appStrip, socialIcons } = await import('./api.mjs')
+  const ids = ['gmail', 'discord', 'youtube', 'instagram', 'spotify']
+  const strip = appStrip(ids, 2)
+  assert.deepEqual([strip.mode, strip.start, strip.duration], ['Apps', 2, 6])
+  assert.equal(strip.text.split('\n')[2], 'YouTube')
+  assert.deepEqual(
+    strip.satellites,
+    ids.map((id) => socialIcons[id].src),
+  )
+  const p = { ...blank, seconds: 8, layers: [strip] }
+  validate(p, { noVoice: true })
+  assert.deepEqual(new Set(assets(p)), new Set(strip.satellites))
+  assert.throws(() => appStrip(ids.slice(1)))
+  assert.throws(() => appStrip([...ids.slice(1), 'discord']))
+  assert.throws(() => appStrip([...ids.slice(1), 'missing']))
+})

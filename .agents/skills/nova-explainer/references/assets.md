@@ -5,11 +5,15 @@ Before adding or changing any shared asset, follow public/assets/README.md. For 
 
 ## Default workflow for every project
 
+Start with the [asset catalog](asset-catalog.md) for exact files, placement, animation and cue choices. Use [video recipes](video-recipes.md) to find the source movement that fits the brief.
+
 1. Check `node studio.mjs library` for a suitable reusable asset first. Use `node studio.mjs library coast` to include that project's private files. The editor separates Private, Shared and In use in Media.
 2. Create new files privately. A recipe named projects/coast.mjs gets assetScope coast from the CLI. Use unique lowercase recipe names. For direct generators pass the same scope to privateFolder, mediaClip, importAsset and narrate. Browser projects get an ID when opened or created. Preserve assetScope across revisions. A saved JSON keeps the ID after a rename.
 3. Review newly generated assets as part of finishing a project. When a piece is polished, original or cleared for reuse and useful in another project, copy it into the shared library automatically. Good candidates include standalone cutouts, icons, backgrounds, textures, silent motion elements, clicks and sweeps. Keep the source and timeline unchanged. Never move a file. If an equivalent copy already exists, reuse its reference.
 4. **Only nonverbal sound effects qualify as shared audio.** Never share voice, TTS, dialogue, sung vocals, voice samples, music, beds, podcasts, mixed tracks or video with audio. Listen to unfamiliar effects and verify their source. Never relabel audio to pass the checks. If uncertain, keep it private. Do not automatically share user recordings, screenshots, client work, branding, portraits, sensitive information, imported references or licensed material. Review the full source, including parts cropped or trimmed away.
 5. Check the shared result and retain the private original. Mention new shared copies briefly. Use shared references for future projects. The shared library is local to this workspace. Sharing externally is a separate decision.
+
+Use the [social and app icon catalog](social-icons.md) for individual logos, icon grids and app animations.
 
 ## Paths and API
 

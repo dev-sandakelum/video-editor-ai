@@ -41,3 +41,69 @@ List each independent visual here by exact filename. For a part of a set, list t
 - parts-tick.svg
 
 - westminster-dusk.jpg
+
+### Social and app icons
+
+Independent 160 × 160 transparent PNGs extracted from the supplied sticker sheet. Use Media → Shared and search for social. See [usage and names](../../.agents/skills/nova-explainer/references/social-icons.md).
+
+- social-facebook.png
+- social-youtube.png
+- social-instagram.png
+- social-x.png
+- social-tiktok.png
+- social-linkedin.png
+- social-discord.png
+- social-whatsapp.png
+- social-telegram.png
+- social-snapchat.png
+- social-pinterest.png
+- social-reddit.png
+- social-spotify.png
+- social-messenger.png
+- social-gmail.png
+- social-google.png
+- social-google-maps.png
+- social-google-drive.png
+- social-google-photos.png
+- social-google-play.png
+- social-chrome.png
+- social-netflix.png
+- social-prime-video.png
+- social-disney-plus.png
+- social-hbo-max.png
+- social-hulu.png
+- social-apple-tv.png
+- social-twitch.png
+- social-teams.png
+- social-skype.png
+- social-zoom.png
+- social-facetime.png
+- social-signal.png
+- social-viber.png
+- social-line.png
+- social-wechat.png
+- social-weibo.png
+- social-bilibili.png
+- social-tiktok-alt.png
+- social-kwai.png
+- social-quora.png
+- social-tumblr.png
+- social-medium.png
+- social-soundcloud.png
+- social-vimeo.png
+- social-behance.png
+- social-dribbble.png
+- social-patreon.png
+- social-minecraft.png
+### MCP graphics
+
+Standalone SVGs for protocol explanations. Each diagram or icon works independently. See the [asset catalog](../../.agents/skills/nova-explainer/references/asset-catalog.md#mcp-graphics) for sizes and uses.
+
+- mcp-arch.svg
+- mcp-emblem.svg
+- mcp-mplusn.svg
+- mcp-prompts.svg
+- mcp-resources.svg
+- mcp-tangle.svg
+- mcp-tools.svg
+- mcp-usbc.svg

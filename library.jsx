@@ -1,3 +1,4 @@
+import { MediaShelf } from './media-shelf'
 import { interfaceReel, interfaceScene, interfaceScenes } from './interface.mjs'
 import { belongsTo } from './asset-refs.mjs'
 import { atoms, atom, assemblies, assemble, reusePart } from './atoms.mjs'
@@ -24,7 +25,6 @@ import {
   Hash,
   Component,
   Flame,
-  CloudUpload,
   Plus,
   Play,
   Eye,
@@ -135,7 +135,6 @@ export function Library({
   const [tab, switchTab] = useState('Build'),
     [link, setLink] = useState(true),
     [search, find] = useState('')
-  const [bucket, setBucket] = useState('private')
   const [query, setQuery] = useState('')
   const match = (name) =>
     name.toLowerCase().includes(query.trim().toLowerCase())
@@ -203,7 +202,7 @@ export function Library({
           </button>
         ))}
       </div>
-      <div className="scroll">
+      <div className={tab === 'Media' ? 'media-pane' : 'scroll'}>
         {tab === 'Build' && (
           <>
             <label className="tool-search">
@@ -436,86 +435,10 @@ export function Library({
           </>
         )}
         {tab === 'Media' && (
-          <>
-            <label className="drop">
-              <CloudUpload size={24} />
-              Import privately<small>Images, video or audio</small>
-              <input
-                hidden
-                type="file"
-                accept="image/*,audio/*,video/*"
-                onChange={(e) => {
-                  upload(e.target.files[0])
-                  e.target.value = ''
-                }}
-              />
-            </label>
-            <label className="drop">
-              <Music size={18} /> Import sound effect
-              <input
-                hidden
-                type="file"
-                accept=".wav,.mp3,.m4a,.ogg"
-                onChange={(e) => {
-                  upload(e.target.files[0], 'Effects')
-                  e.target.value = ''
-                }}
-              />
-            </label>
-            <h3>Assets</h3>
-            <div className="actions">
-              {[
-                ['private', 'Private'],
-                ['shared', 'Shared'],
-                ['used', 'In use'],
-              ].map(([key, title]) => (
-                <button
-                  key={key}
-                  className={bucket === key ? 'primary' : ''}
-                  onClick={() => setBucket(key)}
-                >
-                  {title}
-                </button>
-              ))}
-            </div>
-            <p>
-              {bucket === 'private'
-                ? 'Only this project. Select an eligible layer to share a copy.'
-                : bucket === 'shared'
-                  ? 'Reusable visuals and effects for all projects.'
-                  : 'Media referenced by this timeline.'}
-            </p>
-            <div className="gallery">
-              {assets
-                .filter((a) =>
-                  bucket === 'private'
-                    ? a.src.startsWith('private/')
-                    : bucket === 'shared'
-                      ? a.src.startsWith('assets/')
-                      : p.layers.some((l) =>
-                          [l.src, l.art, ...(l.satellites || [])].includes(
-                            a.src,
-                          ),
-                        ),
-                )
-                .map((a) => (
-                  <button
-                    key={a.src}
-                    title={'Insert ' + a.name}
-                    onClick={() => run(() => media(a.src, a.type, a.name))}
-                  >
-                    {a.type === 'Image' ? (
-                      <img loading="lazy" src={'/' + a.src} />
-                    ) : a.type === 'Video' ? (
-                      <video preload="metadata" muted src={'/' + a.src} />
-                    ) : (
-                      <Music size={27} />
-                    )}
-                    <small>{a.name}</small>
-                  </button>
-                ))}
-            </div>
-          </>
+          <MediaShelf
+            key={p.assetScope}
+            {...{ p, assets, media, upload, run, insert, time, link }}
+          />
         )}
         {tab === 'Sound' && (
           <>
