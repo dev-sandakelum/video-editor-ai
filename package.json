@@ -1,17 +1,17 @@
 {
   "private": true,
   "scripts": {
-    "studio": "node studio.mjs",
-    "skill:sync": "node studio/skill.mjs --write",
-    "skill:check": "node studio/skill.mjs",
-    "test": "node --test motion.test.mjs studio/studio.test.mjs && node studio/skill.mjs",
-    "start": "node server.mjs",
-    "legacy": "remotion studio index.jsx --port=3210",
-    "motion": "node --import ./paths.mjs node_modules/hyperframes/bin/hyperframes.mjs render motion -o out/intro.mp4 --fps 30 --workers 2",
-    "tools": "npm install --prefix .cache/tools @ffmpeg-installer/win32-x64 --no-audit --no-fund && python -m pip install --target .cache/speech edge-tts==7.4.3 faster-whisper==1.2.1",
-    "voice": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./voice.ps1",
-    "demo": "remotion render index.jsx Nova out/demo.mp4 --browser-executable=\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --concurrency=3 --scale=0.5",
-    "export": "remotion render index.jsx Nova out/Nova.mp4 --browser-executable=\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --concurrency=3 --crf=16"
+    "studio": "node studio.js",
+    "skill:sync": "node studio/system/skill.js --write",
+    "skill:check": "node studio/system/skill.js",
+    "test": "node --test studio/system/motion.test.js studio/system/studio.test.js && node studio/system/skill.js",
+    "start": "node studio/system/server.js",
+    "legacy": "remotion studio studio/motion/index.jsx --public-dir=projects/legacy/assets --port=3210",
+    "motion": "node --import ./studio/system/paths.js node_modules/hyperframes/bin/hyperframes.mjs render studio/motion/hyperframes -o projects/legacy/exports/intro.mp4 --fps 30 --workers 2",
+    "tools": "npm install --prefix studio/system/cache/tools @ffmpeg-installer/win32-x64 --no-audit --no-fund && python -m pip install --target studio/system/cache/speech edge-tts==7.4.3 faster-whisper==1.2.1",
+    "voice": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./studio/system/voice.ps1",
+    "demo": "remotion render studio/motion/index.jsx --public-dir=projects/legacy/assets Nova projects/legacy/exports/demo.mp4 --browser-executable=\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --concurrency=3 --scale=0.5",
+    "export": "remotion render studio/motion/index.jsx --public-dir=projects/legacy/assets Nova projects/legacy/exports/Nova.mp4 --browser-executable=\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --concurrency=3 --crf=16"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.551",
@@ -25,5 +25,6 @@
     "react-dom": "^19.3.1",
     "remotion": "^4.0.551",
     "zod": "4.6.7"
-  }
+  },
+  "type": "module"
 }

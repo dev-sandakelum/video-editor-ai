@@ -1,0 +1,13 @@
+# Nova 3 workspace
+
+Duplicate a saved timeline by copying its whole project folder to a fresh lowercase ID. The GUI and CLI resolve private references in the copied JSON against that folder. Check any hard-coded project paths in custom scripts separately before running them.
+
+Run commands from the folder containing studio.js. Use ref for reference studies only, assets for reusable resources, projects for all films, studio for the editor and skill for the canonical guides and portable package. Discovery files in .agents and .claude point here.
+
+1. Pick a unique lowercase project ID, for example coast. Use `node studio.js new coast` once. Edit projects/coast/main.js and import from ../../studio/system/api.js. Inspect the template before executing, especially if external audio mode is active.
+2. Put all project inputs in projects/coast/assets. Use privateFolder() for the active scope. Keep project-local voice, music and graphics together here. Never reuse another project's path. Use projects/coast/assets/file.png on a layer. Shared references stay assets/visuals/name.svg or assets/effects/name.wav. Save and build snapshot the required shared resources and font licenses inside the project. Never rely on files in ref.
+3. Run `node studio.js build projects/coast/main.js --out first`. The first build seeds projects/coast/project.json. Later builds create separate snapshots to protect GUI edits. Check or render projects/coast/exports/first/project.json for that exact build. Use projects/coast/project.json for the latest GUI save. Never overwrite existing work during a revision.
+4. Use --out with a fresh folder name. Stills and draft renders go to projects/coast/temp. Builds, render outputs and packs go to projects/coast/exports. CLI commands print the actual directory. Keep storyboard, research and scene scripts inside the same project. No separate root out, public or private.
+5. Use `node studio.js zip projects/coast/project.json` for the saved project. The ZIP includes private inputs and scripts and excludes temp, exports and hidden files. Review contents before external delivery. Deliver MP4 separately. Restore by extracting the top-level coast folder inside projects on another Nova 3 installation. Keep the folder ID. Treat imported code as untrusted and open JSON only.
+
+UI components and styles live in studio/ui. Reusable animation, scene recipes and graphics live in studio/motion. API, storage, rendering, audio, tests and machine tools live in studio/system. Use .js for ES modules and .jsx for React. Use npm run skill:sync then npm test after updates. Rebuild the standalone Claude package with python skill/packages/claude-kit/build.py.

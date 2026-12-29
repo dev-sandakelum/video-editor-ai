@@ -4,5 +4,15 @@ out/
 *.log
 
 /private/
-/public/flow-portrait.png
-/motion/.hyperframes/
+/assets/flow-portrait.png
+/studio/motion/hyperframes/.hyperframes/
+/studio/system/cache/
+/projects/**
+!/projects/*/
+!/projects/ektazept/*.js
+!/projects/what-is-mcp/*.js
+/skill/packages/*
+!/skill/packages/claude-kit/
+/ref/**/*.mp4
+/ref/**/*.jpg
+/ref/**/*.png
