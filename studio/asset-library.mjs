@@ -1,3 +1,4 @@
+import { fonts, usedFonts } from '../fonts.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { canShare, isAudio, validScope, belongsTo } from '../asset-refs.mjs'
@@ -42,6 +43,17 @@ export function copyAssets(project, dir, staging = false) {
     project.layers.some((l) => !belongsTo(l, scope))
   )
     throw Error('Invalid project assets')
+  for (const name of usedFonts(project)) {
+    const { file, license } = fonts[name]
+    const target = path.join(dir, staging ? 'fonts' : 'public/fonts')
+    fs.mkdirSync(target, { recursive: true })
+    for (const item of [file, license])
+      fs.copyFileSync(
+        path.join('public/fonts', item),
+        path.join(target, item),
+        fs.constants.COPYFILE_EXCL,
+      )
+  }
   for (const ref of assets(project)) {
     const source = assetPath(ref, scope)
     const dest = path.join(dir, staging ? ref : source)

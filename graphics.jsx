@@ -714,6 +714,14 @@ export function Drawing({ l, t }) {
 export function Counter({ l, t }) {
   const u = clamp((t * l.speed) / l.duration),
     value = Math.round(l.from + (l.to - l.from) * u * u * (3 - 2 * u))
+  if (!l.text)
+    return (
+      <div style={{ fontVariantNumeric: 'tabular-nums' }}>
+        {l.prefix}
+        {value.toLocaleString('en-US')}
+        {l.suffix}
+      </div>
+    )
   return (
     <div
       style={{

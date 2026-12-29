@@ -85,3 +85,7 @@ export {
 } from '../interface.mjs'
 
 export { socialIcon, socialIcons } from '../social-icons.mjs'
+
+export {fonts} from '../fonts.mjs'
+export {socialReel, socialScene, socialScenes} from '../social-motion.mjs'
+export {agentReel, agentScene, agentScenes} from '../agent-motion.mjs'

@@ -140,3 +140,95 @@ test('replacing a song preserves level, timing, fades and other channels', () =>
     ),
   )
 })
+
+test('Local typography includes licenses and stages only selected families', async () => {
+  const { fonts, usedFonts } = await import('./fonts.mjs')
+  assert.equal(Object.keys(fonts).length, 39)
+  for (const { file, license } of Object.values(fonts)) {
+    assert.ok(existsSync('public/fonts/' + file))
+    assert.ok(existsSync('public/fonts/' + license))
+  }
+  const layers = ['Anton', 'Anton', 'System', 'Noto Sans Sinhala', '../bad'].map(
+    (font, i) => ({ type: i ? 'Caption' : 'Text', font }),
+  )
+  assert.deepEqual(usedFonts({ layers }), ['Anton', 'Noto Sans Sinhala'])
+})
+
+test('SaaS layouts insert on frame boundaries with independent editable layers', async () => {
+  const {socialScene, socialScenes, socialReel, validate, revise} = await import('./studio/api.mjs')
+  const reel = socialReel()
+  assert.equal(reel.seconds,36)
+  assert.equal(socialScenes.length,9)
+  validate(reel,{noVoice:true})
+  for (const name of socialScenes) {
+    const layers = socialScene(name,1.023)
+    assert.equal(layers[0].text,'Backdrop')
+    assert.ok(layers.some(l => l.keys.length))
+    for (const l of layers) {
+      assert.ok(l.start >= 1)
+      assert.equal(Math.round((l.start+l.duration)*30),151)
+    }
+    const copy = socialScene(name,1.023,{background:false,brand:'Acme'})
+    assert.ok(copy.every(l => l.text!=='Backdrop' && !layers.some(a=>a.id===l.id)))
+    assert.equal(copy.at(-1).text,'Acme')
+  }
+  const original = socialScene('Fan').find(l=>l.text==='One tap.')
+  const legacy = {seconds:4,layers:[original]}
+  assert.equal(revise(legacy,original.id,{text:'Tap'}).layers[0].text,'Tap')
+  assert.equal(original.text,'One tap.')
+  assert.throws(()=>socialScene('missing'),/Unknown social scene/)
+})
+
+test('Social motion keeps chart bases fixed and badges in orbit', async () => {
+  const {socialScene} = await import('./studio/api.mjs')
+  const bars = socialScene('Steps').filter(l=>l.text.startsWith('Progress '))
+  assert.equal(bars.length,7)
+  for (const bar of bars) {
+    for (const t of [0,.3,.72,.9,1,1.85,2.25]) {
+      const p = pose(bar,t)
+      assert.ok(Math.abs(p.y+p.height/2-1510)<.01)
+    }
+  }
+  const badges = socialScene('Orbit').filter(l=>l.keys.length===18)
+  assert.equal(badges.length,6)
+  for(const l of badges) for(const k of l.keys) {
+    assert.ok(Math.abs(Math.hypot((k.x-540)/376,(k.y-1110)/349)-1)<.001)
+  }
+})
+
+test('Agent demos keep editable layers and optional cues within both scenes', async () => {
+  const { agentScene, agentScenes, agentReel, validate } = await import('./studio/api.mjs')
+  const demo = agentReel()
+  validate(demo, { noVoice: true })
+  assert.equal(demo.seconds, 21)
+  for (const [name, length] of Object.entries(agentScenes)) {
+    const layers = agentScene(name, 2)
+    for (const l of layers) {
+      assert.ok(l.start >= 2 && l.start + l.duration <= 2 + length + 1e-6)
+      assert.ok(l.keys.every(k => k.t >= 0 && k.t <= l.duration))
+      if (l.type === 'Audio') assert.equal(l.bus, 'Effects')
+    }
+    const overlay = agentScene(name, 2, {withSound:false, backdrop:false})
+    assert.ok(!overlay.some(l => ['Audio','Camera'].includes(l.type) || l.text==='Backdrop'))
+  }
+  assert.throws(() => agentScene('Agent QA',0,{checks:['Only one']}), /four QA/)
+  assert.throws(() => agentScene('unknown'), /Invalid agent/)
+})
+
+test('QA click cues match reviewer contact and the night tile fits the phone', async () => {
+  const { agentScene } = await import('./studio/api.mjs')
+  const qa = agentScene('Agent QA', 1.2)
+  const pointers = qa.filter(l => l.type === 'Pointer')
+  assert.equal(pointers.length,3)
+  assert.equal(qa.filter(l=>l.text==='Passed').length,4)
+  for (const p of pointers) {
+    assert.ok(qa.some(l=>l.src?.endsWith('click.wav') && Math.abs(l.start-p.start-p.clickAt)<.001))
+  }
+  const travel = agentScene('Travel app',0,{night:'replacement.png'})
+  const night = travel.find(l=>l.text==='Night walk')
+  const screen = travel.find(l=>l.text==='Glass screen')
+  assert.equal(night.art,'replacement.png')
+  const full = pose(night,11-night.start)
+  for (const key of ['x','y','width','height','radius']) assert.equal(full[key],screen[key])
+  assert.ok(pose(travel.find(l=>l.type==='Camera'),11).scale>1)
+})

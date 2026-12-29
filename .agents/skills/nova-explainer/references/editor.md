@@ -10,6 +10,8 @@ Append one query to the URL. These open examples in memory. Saving can replace t
 
 | Query | Starting point |
 | --- | --- |
+| `?agents=1` | [Agent motion](video-recipes.md#agent-motion) · Build → Agent motion offers Agent QA (6 s) and Travel app (15 s). Toggle Include sound cues before inserting or previewing. |
+| `?social=1` | [SaaS motion](video-recipes.md#saas-motion) · Build → SaaS motion inserts four seconds of editable layers at the playhead. Preview opens the full sequence. |
 | `?interface=1` | [Interface motion](interface.md) with calendar, call and gallery layers |
 | `?parts=1` | [Motion parts](parts.md) with editable layouts |
 | No query | Current project.json |

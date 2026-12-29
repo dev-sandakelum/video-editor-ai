@@ -21,6 +21,9 @@ List each independent visual here by exact filename. For a part of a set, list t
 - nova-aurora.svg
 - nova-ring.svg
 - nova-sphere.svg
+- relay-globe.svg
+- fuji-dawn.png
+- tokyo-lanterns.png
 - parts-arrow.svg
 - parts-blade.svg
 - parts-bloom.svg
@@ -107,3 +110,5 @@ Standalone SVGs for protocol explanations. Each diagram or icon works independen
 - mcp-tangle.svg
 - mcp-tools.svg
 - mcp-usbc.svg
+
+[39 independent font families and licenses](../fonts/README.md) for Text and Caption.

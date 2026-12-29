@@ -1,3 +1,5 @@
+import { agentReel } from './agent-motion.mjs'
+import { socialReel } from './social-motion.mjs'
 import { sharedEntry } from './shared-media.mjs'
 import { interfaceReel } from './interface.mjs'
 import { validScope, belongsTo, canShare } from './asset-refs.mjs'
@@ -707,21 +709,25 @@ fetch('/project.json')
     createRoot(document.querySelector('#root')).render(
       <Editor
         initial={
-          new URLSearchParams(location.search).has('interface')
-            ? interfaceReel()
-            : new URLSearchParams(location.search).has('parts')
-              ? atomReel()
-              : new URLSearchParams(location.search).has('effects')
-                ? motionReel()
-                : new URLSearchParams(location.search).has('dashboard')
-                  ? demoDashboard()
-                  : new URLSearchParams(location.search).has('vectors')
-                    ? vectorShowcase()
-                    : new URLSearchParams(location.search).has('product')
-                      ? productShowcase()
-                      : new URLSearchParams(location.search).has('sample')
-                        ? showcase()
-                        : initial
+          new URLSearchParams(location.search).has('agents')
+            ? agentReel()
+            : new URLSearchParams(location.search).has('social')
+              ? socialReel()
+              : new URLSearchParams(location.search).has('interface')
+                ? interfaceReel()
+                : new URLSearchParams(location.search).has('parts')
+                  ? atomReel()
+                  : new URLSearchParams(location.search).has('effects')
+                    ? motionReel()
+                    : new URLSearchParams(location.search).has('dashboard')
+                      ? demoDashboard()
+                      : new URLSearchParams(location.search).has('vectors')
+                        ? vectorShowcase()
+                        : new URLSearchParams(location.search).has('product')
+                          ? productShowcase()
+                          : new URLSearchParams(location.search).has('sample')
+                            ? showcase()
+                            : initial
         }
       />,
     ),

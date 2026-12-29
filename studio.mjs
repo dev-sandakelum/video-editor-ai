@@ -53,7 +53,7 @@ node studio.mjs share frozen-project.json LAYER_ID
 node studio.mjs music SOURCE FILE [--max 0.30] [--id BED_ID] [--out FOLDER]
 node studio.mjs transcribe media.mp4
 node studio.mjs check demo:motion --no-voice
-Built-in previews: demo:interface, demo:motion, demo:product, demo:dashboard, demo:effects, demo:svg, demo:parts, demo:outro
+Built-in previews: demo:agents, demo:social, demo:interface, demo:motion, demo:product, demo:dashboard, demo:effects, demo:svg, demo:parts, demo:outro
 node studio.mjs build SOURCE [--out FOLDER]
 node studio.mjs still SOURCE --at SECONDS [--draft] [--out FOLDER]
 node studio.mjs render SOURCE [--draft] [--out FOLDER]
@@ -67,6 +67,8 @@ async function load(file) {
   if (file.startsWith('demo:')) {
     const api = await import('./studio/api.mjs')
     const demo = new Map([
+      ['demo:agents', api.agentReel],
+      ['demo:social', api.socialReel],
       ['demo:interface', api.interfaceReel],
       ['demo:motion', api.showcase],
       ['demo:product', api.productShowcase],

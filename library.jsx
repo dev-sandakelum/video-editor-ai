@@ -1,3 +1,5 @@
+import { agentScenes, agentScene, agentReel } from './agent-motion.mjs'
+import { socialReel, socialScene, socialScenes } from './social-motion.mjs'
 import { MediaShelf } from './media-shelf'
 import { interfaceReel, interfaceScene, interfaceScenes } from './interface.mjs'
 import { belongsTo } from './asset-refs.mjs'
@@ -142,6 +144,10 @@ export function Library({
   const bed = beds.length === 1 ? beds[0] : beds.find((l) => l.id === id)
   const parts = Object.keys(atoms).filter(match)
   const layouts = assemblies.filter(match)
+  const agents = Object.keys(agentScenes).filter((name) =>
+    match('Agent motion ' + name),
+  )
+  const promos = socialScenes.filter((name) => match('SaaS motion ' + name))
   const interfaces = Object.keys(interfaceScenes).filter((name) =>
     match('Interface motion ' + name),
   )
@@ -221,7 +227,53 @@ export function Library({
                 : !parts.length &&
                   !layouts.length &&
                   !interfaces.length &&
+                  !agents.length &&
+                  !promos.length &&
                   !savedMatches.length && <p>No matching tools</p>)}
+            {agents.length > 0 && (
+              <details open={!!query.trim()}>
+                <summary>Agent motion</summary>
+                <button
+                  className="wide"
+                  onClick={() => open(agentReel({ withSound: link }))}
+                >
+                  Preview sequence · 21s <ArrowUpRight size={16} />
+                </button>
+                <h3>Insert as layers</h3>
+                <div className="tools">
+                  {agents.map((name) => (
+                    <button
+                      key={name}
+                      title={agentScenes[name] + ' seconds'}
+                      onClick={() =>
+                        insert(agentScene(name, time, { withSound: link }))
+                      }
+                    >
+                      + {name}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            )}
+            {promos.length > 0 && (
+              <details open={!!query.trim()}>
+                <summary>SaaS motion · 9</summary>
+                <button className="wide" onClick={() => open(socialReel())}>
+                  Preview sequence · 36s <ArrowUpRight size={16} />
+                </button>
+                <h3>Insert as layers · 4s</h3>
+                <div className="tools">
+                  {promos.map((name) => (
+                    <button
+                      key={name}
+                      onClick={() => insert(socialScene(name, time))}
+                    >
+                      + {name}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            )}
             {interfaces.length > 0 && (
               <details open={!!query.trim()}>
                 <summary>Interface motion</summary>

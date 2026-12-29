@@ -1,5 +1,17 @@
 # Studio notes
 
+## v2.19.0 · Agent motion
+
+[QA and travel](video-recipes.md#agent-motion) use independently editable layers, local fonts and optional nonverbal cues. Two original travel images are available from Media → Shared.
+
+## v2.18.0 · SaaS motion
+
+Nine editable portrait layouts with [timing and customization](video-recipes.md#saas-motion). Label-free counters now respect text alignment. The new standalone network globe works with independent location badges.
+
+## v2.17.1 · Local type
+
+Text and Caption use 39 [local fonts](layers.md#local-typography) with project packing.
+
 ## v2.17.0 · Shared media browser
 
 [Media](editor.md#workspace) opens on the searchable shared catalog. Preview before inserting, add positioned study layers, choose five icons for Apps or use the eight independent [MCP graphics](asset-catalog.md#mcp-graphics). The code equivalents are appStrip and mcpGraphic.

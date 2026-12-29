@@ -4,6 +4,8 @@ Choose by what the viewer should see. Search the filename below for a particular
 
 | Viewer action | Nova preview and time | First choice |
 | --- | --- | --- |
+| Test an AI agent or explore a travel app | `demo:agents` · 0–21 s | [Agent motion](#agent-motion) |
+| Animate SaaS social posts | `demo:social` · 0–36 s | [SaaS motion](#saas-motion) |
 | Follow a chat, reveal hidden data, see a surge | `demo:motion` · 0–24.5 s | [Explainer](#chat-and-system-explainer) |
 | See an app on several devices | `demo:product` · 0–23 s | [Product](#device-promo) |
 | Explore a dashboard or curve panels | `demo:dashboard` · 0–15 s | [Tour](#dashboard-tour) |
@@ -135,3 +137,61 @@ node studio.mjs render projects/channel-selection.mjs --draft --no-voice
 ```
 
 Inspect the pointer at 2.36 s, both sides of 4 s and the confirmation at 4.7 s. For a narrated film, follow [production](production.md) and [voice](voice.md), add private Voice clips and timed captions, and verify without `--no-voice`. Retain the user's Bed maximum and automatic ducking. Keep original recordings, source frames and private materials out of shared assets.
+
+## SaaS motion
+
+The Software AI SaaS Tech Corporate Business Marketing Social Media Templates still shows a three-by-three sheet of blue and white posts. The animation, order of actions and timing below are original Nova choices. This visual demo uses fictional Relay copy and illustrative numbers. Replace them with verified brand copy and data before publication. Never present the quote as a customer endorsement.
+
+Open Build → SaaS motion or use `node studio.mjs render demo:social --draft --no-voice`. Preview in the editor with `?social=1`. Each button inserts a four-second scene at the playhead. Move to the next cut before inserting another. Use Layers to select individual elements. A background covers existing imagery, so remove its Box or pass background:false to overlay.
+
+| Time | Scene | Edit and check |
+| --- | --- | --- |
+| 0–4 | Metrics | The four counters rise separately. Edit each to value and its Text label. Check the largest number at 3 s. |
+| 4–8 | Fan | Three icons spread from a stack. Swap each Icon or set art and change its caption. Review the overshoot at 5.2 s. |
+| 8–12 | Spotlight | Trails sweep toward rotating stars. Keep the headline clear of the side margins. |
+| 12–16 | Steps | Seven bars rise from y=1510. When changing height H set y=1510-H/2 on the same key. Check the last bar against the checkmark. |
+| 16–20 | Select | The cursor presses the approval frame at 17.32 s. Keep the border, inner fill, four handles, label and cursor aligned. |
+| 20–24 | Split | Two word fragments arrive from opposite sides. Set widths separately for the new word. |
+| 24–28 | Quote | Four lines appear in sequence while blurred marks drift. Move the underline with the last phrase. |
+| 28–32 | Orbit | Six independent two-letter badges circle relay-globe.svg. Replace a badge with a square Image using the same keys and a circular radius. Check at 29.5 and 31.9 s. |
+| 32–36 | Search | A field expands and types a short CTA before the 35.2 s click. Check the label fits before the press. |
+
+```js
+import {blank, socialScene, socialReel, socialScenes} from '../studio/api.mjs'
+const theme = {brand:'Studio', font:'Inter', accent:'#174ce8'}
+const intro = socialScene('Fan', 0, theme)
+intro.find(l => l.text === 'One tap.').text = 'One click.'
+export default {...blank, dots:false, seconds:8, layers:[
+  ...intro, ...socialScene('Search', 4, theme)
+]}
+```
+
+Use socialReel(theme) for the full sequence and socialScenes for exact names. Accent controls light-scene emphasis and the search icon. Use brand:'' to omit the footer. Use a short brand or edit the search label separately. Change gradients in Box fill or pick a solid color in the inspector. Keep playhead times in seconds at 30 fps. The demo is intentionally silent. Follow the voice guide for narrated production.
+
+## Agent motion
+
+Open Build → Agent motion or `?agents=1`. Preview both scenes with `node studio.mjs render demo:agents --draft --no-voice`. Keep 1080 × 1920 at 30 fps for final export. The template demonstrates a scripted interface. It does not run actual QA tests or provide travel directions.
+
+### What the references show
+
+- Internal QA still (82d313a9) shows a chat panel, three reviewer cursors and four status checks on a lavender background. The timing, labels and approval below are original. Reflow the side badges above and below the chat for portrait.
+- f1666fb78c115133f0056bd65949a8a3_720w.mp4 (50.57 s) shows a lit phone with a changing flight card at roughly 0–10 s, keyboard and prompt at 10–17 s, response and recommendations at 17–34 s, expanded night photo around 35–40 s, route view around 41–45 s and return to the home view by 46–50 s. These ranges are visual samples. Nova uses different artwork and local cues.
+
+### Editable sequence
+
+- Agent QA, 0–6 s. Checks appear at about 2.04, 2.8, 3.55 and 4.45 seconds. Keep each Pointer clickAt relative to its own start. Review its arrow tip and click cue at contact. Each message stroke grows away from its speaker. Edit the four labels with checks, or edit each Text layer. Keep labels short. The final status is sample copy. Replace it with verified results before publication.
+- Travel app, 6–21 s. Local scene times are 0–3.8 s for the boarding pass, 3.8–6 s for typing, 6–10 s for the recommendation stack, 10–12.4 s for the night tile, 12.4–14.5 s for the route and the remaining half second for the return. Select each keycap, photo, point, route line or label individually. Inspect the expanding tile at local 10.0 and 10.7 s. It should align to the glass screen at (540,935) with width 680, height 1400 and radius 102. Keep overlay text inside that area. When changing city, revise the airport codes, origin, photos and related copy as well. The route is decorative.
+
+```js
+import {blank, agentScene} from '../studio/api.mjs'
+const review = agentScene('Agent QA', 0, {
+  agent:'Help desk', checks:['Timing','Context','Detail','Actions']
+})
+const trip = agentScene('Travel app', 6, {
+  city:'Tokyo', night:'assets/visuals/tokyo-lanterns.png',
+  mountain:'assets/visuals/fuji-dawn.png'
+})
+export default {...blank, dots:false, seconds:21, layers:[...review,...trip]}
+```
+
+Use agentReel() for both scenes. Set withSound:false to skip Effects. Pass backdrop:false for your own background. Travel app includes a camera push that affects all unpinned layers. Set camera:false to preserve another camera. It defaults off when backdrop is false. Use authorized local images with matching assetScope for private replacements. For a narrated version add Voice and timed Caption layers following [Voice](voice.md). The stock preview has nonverbal cues only.

@@ -1,5 +1,35 @@
 import { Control, Tile } from './controls'
 import React from 'react'
+import { fonts, usedFonts } from './fonts.mjs'
+import { delayRender, continueRender, cancelRender } from 'remotion'
+
+const pendingFonts = new Map()
+function loadFamily(name) {
+  if (!pendingFonts.has(name)) {
+    const { file, weight } = fonts[name]
+    const face = new FontFace(
+      'Nova ' + name,
+      'url("' + staticFile('fonts/' + file) + '")',
+      { weight },
+    )
+    pendingFonts.set(
+      name,
+      face.load().then((font) => document.fonts.add(font)),
+    )
+  }
+  return pendingFonts.get(name)
+}
+function useProjectFonts(project) {
+  const families = usedFonts(project).join('|')
+  React.useLayoutEffect(() => {
+    if (!families) return
+    const handle = delayRender('Loading ' + families)
+    Promise.all(families.split('|').map(loadFamily)).then(
+      () => continueRender(handle),
+      cancelRender,
+    )
+  }, [families])
+}
 import { Flow } from './flow'
 import { Dashboard } from './dashboard-view'
 import { vectorPose, wordStyle } from './vector-motion.mjs'
@@ -95,7 +125,11 @@ function Item({ l, edit, mix, voices }) {
     top: p.y,
     width: p.width ?? l.width,
     boxSizing: 'border-box',
-    fontFamily: 'Segoe UI, sans-serif',
+    fontFamily:
+      ['Text', 'Caption'].includes(l.type) && Object.hasOwn(fonts, l.font)
+        ? '"Nova ' + l.font + '", "Segoe UI", sans-serif'
+        : 'Segoe UI, sans-serif',
+    fontSynthesis: Object.hasOwn(fonts, l.font) ? 'none' : undefined,
     fontSize: l.size,
     fontWeight: l.weight || 600,
     lineHeight: 1.22,
@@ -251,6 +285,7 @@ function Item({ l, edit, mix, voices }) {
   )
 }
 export function Film({ project, edit, voiceActivity }) {
+  useProjectFonts(project)
   const f = useCurrentFrame(),
     cam = cameraAt(project.layers, f)
   const voices = React.useMemo(

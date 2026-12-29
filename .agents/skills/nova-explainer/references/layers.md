@@ -33,7 +33,7 @@ Keyframes are clip-relative seconds. Use keys:[{t:.5,x:540,y:910,scale:1.1,angle
 - Delivery: text lines are order title, delivery status and button. art can replace the drawn map. Pair with Focus and a lock badge to illustrate access control.
 - Storm: repeats text as a growing crowd of bubbles. count controls population. Use very short text and up to 80 copies. At speed 1 arrivals are staggered about .074s.
 - Chat: first line names the assistant. Each subsequent line is a message. Start a user message with >. The composer types, sends and scrolls. icon or art sets the avatar. Budget 1.85s per line divided by speed. Keep the header readable.
-- Counter: text is the label. from and to set the integer range. prefix and suffix add units. speed controls the fraction completed over the clip.
+- Counter: text is the label. Set it to an empty string to align the number by itself. from and to set the integer range. prefix and suffix add units. speed controls the fraction completed over the clip.
 - Catalog: title then six product lines, each Name | $price. discount 0–100 changes the prices in a staggered wave. satellites[0..5] override the bundled product images. The default public/nova-catalog.png is a 3 by 2 sheet. Supply separate image files for overrides.
 - Focus: a moving rounded rectangle of backdrop blur over earlier layers. Set width, height, radius and blur. Avoid opaque fill. Use later sharp callouts. It is a visual treatment, unsuitable for removing sensitive content.
 - Glow: radial edge light using color and opacity. Default dimensions cover the canvas and stay pinned. A short warm wash can indicate a problem.
@@ -45,3 +45,9 @@ Keyframes are clip-relative seconds. Use keys:[{t:.5,x:540,y:910,scale:1.1,angle
 ## Scene API
 
 scene(index, at, withSound=true, withVoice=true, recordings=[]) returns editable layers. showcase(recordings) joins all six scenes. Each recordings[index] holds private Voice and Caption layers with scene-relative times. Without supplied clips, scenes use their own sample captions and optional effects. Replace example copy and timing for new work. Scene order and durations are in inventory.md.
+
+## Local typography
+
+Use Appearance → Font on Text or Caption. System preserves the original appearance. Use exact family names from Object.keys(fonts) in studio/api.mjs or the [catalog](asset-catalog.md).
+Example: layer('Text', 0, {text:'ආයුබෝවන්', font:'Noto Sans Sinhala', weight:700, duration:3}).
+Use Noto Sans Sinhala for captions, Abhaya Libre for Sinhala editorial titles, Anton for short Latin hooks and Inter for UI labels. Static faces have one weight. Use Montserrat with weight 800 for extra bold. Inspect line breaks and Sinhala marks in a still. Pack includes selected fonts and licenses. No web font requests or OS installation required.

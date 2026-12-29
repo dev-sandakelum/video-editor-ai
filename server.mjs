@@ -1,3 +1,5 @@
+import { fonts } from './fonts.mjs'
+const fontPaths = new Set(Object.values(fonts).map((f) => '/fonts/' + f.file))
 import { flowArt } from './studio/flow-ending.mjs'
 import { analyzeVoices } from './studio/voice-activity.mjs'
 import { voiceSources } from './model.mjs'
@@ -267,10 +269,11 @@ http
         }
         throw Error('Busy or unknown request')
       }
-      const file =
-        url === '/project.json' ||
-        url === '/editor.css' ||
-        /^\/out\/film-\d+\.mp4$/.test(url)
+      const file = fontPaths.has(url)
+        ? 'public' + url
+        : url === '/project.json' ||
+            url === '/editor.css' ||
+            /^\/out\/film-\d+\.mp4$/.test(url)
           ? url.slice(1)
           : assetKind(url.slice(1), url.split('/')[2])
             ? assetPath(url.slice(1), url.split('/')[2])
@@ -300,6 +303,7 @@ http
         'Cache-Control': 'no-store',
         'Content-Type':
           {
+            ttf: 'font/ttf',
             css: 'text/css',
             svg: 'image/svg+xml',
             mp4: 'video/mp4',

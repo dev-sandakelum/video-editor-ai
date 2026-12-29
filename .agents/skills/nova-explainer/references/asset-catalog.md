@@ -45,6 +45,9 @@ export default {...blank,seconds:4,layers}
 | parts-bloom.svg | Bloom | Pink and violet gradient behind the profile orbit or white feedback cards. |
 | nova-aurora.svg | Aurora | Full-canvas color wash. Keep foreground labels high contrast. |
 | nova-ring.svg | Ring | Guide behind orbiting objects. Match its center to the orbit center. |
+| fuji-dawn.png | Tile | Generated Japanese mountain and lake at sunrise. Use as mountain in [Travel app](video-recipes.md#agent-motion). |
+| tokyo-lanterns.png | Tile | Generated street at twilight. Use as night in [Travel app](video-recipes.md#agent-motion) and animate width, height and radius to fill the screen. |
+| relay-globe.svg | Image | Standalone network globe. Rotate around its center under independent text badges as in [Orbit](video-recipes.md#saas-motion). Stylized geography only. |
 | nova-sphere.svg | Sphere | Floating decoration. Crop at a corner to leave room for a heading. |
 | parts-core.svg | Hub | Central survey or topic orb. Add its short label on a separate layer. |
 | parts-blade.svg | Spark | Small accent on a reveal. Rotate or pulse briefly beside the target. |
@@ -110,3 +113,45 @@ Keep narration on Voice and authorized music on Bed in the project. Preserve the
 - `nova-catalog.png` at the public root is the default 3 × 2 Catalog sheet. Supply six separate pictures through `satellites` to change the products. Keep names, prices and slots aligned.
 - `flow-portrait.png` at the public root is optional personal artwork. Use it only for the user's branded ending. Check the resolved Flow art before promising the portrait. See [ending timing](video-recipes.md#still-images-and-the-ending).
 - Dashboard sample charts, product props, interface glyphs and vector words are drawn at render time. Use [inventory](inventory.md) for their controls. Look for project-specific assets only in the relevant project. Keep private filenames and media out of the shared catalog.
+
+## Local fonts in public/fonts
+
+- AbhayaLibre-Bold.ttf — Abhaya Libre (AbhayaLibre.txt)
+- AbrilFatface-Regular.ttf — Abril Fatface (AbrilFatface.txt)
+- AlfaSlabOne-Regular.ttf — Alfa Slab One (AlfaSlabOne.txt)
+- Anton-Regular.ttf — Anton (Anton.txt)
+- ArchivoBlack-Regular.ttf — Archivo Black (ArchivoBlack.txt)
+- Bangers-Regular.ttf — Bangers (Bangers.txt)
+- BebasNeue-Regular.ttf — Bebas Neue (BebasNeue.txt)
+- BlackOpsOne-Regular.ttf — Black Ops One (BlackOpsOne.txt)
+- BowlbyOne-Regular.ttf — Bowlby One (BowlbyOne.txt)
+- Chewy-Regular.ttf — Chewy (Chewy.txt)
+- GemunuLibre-Bold.ttf — Gemunu Libre (GemunuLibre.txt)
+- GreatVibes-Regular.ttf — Great Vibes (GreatVibes.txt)
+- Inter.ttf — Inter (Inter.txt)
+- Kalam-Bold.ttf — Kalam (Kalam.txt)
+- Kanit-Bold.ttf — Kanit (Kanit.txt)
+- LilitaOne-Regular.ttf — Lilita One (LilitaOne.txt)
+- Lobster-Regular.ttf — Lobster (Lobster.txt)
+- LuckiestGuy-Regular.ttf — Luckiest Guy (LuckiestGuy.txt)
+- Maname-Regular.ttf — Maname (Maname.txt)
+- Monoton-Regular.ttf — Monoton (Monoton.txt)
+- Montserrat.ttf — Montserrat (Montserrat.txt)
+- NotoSansSinhala.ttf — Noto Sans Sinhala (NotoSansSinhala.txt)
+- NotoSerifSinhala.ttf — Noto Serif Sinhala (NotoSerifSinhala.txt)
+- Oswald.ttf — Oswald (Oswald.txt)
+- Pacifico-Regular.ttf — Pacifico (Pacifico.txt)
+- PaytoneOne-Regular.ttf — Paytone One (PaytoneOne.txt)
+- PermanentMarker-Regular.ttf — Permanent Marker (PermanentMarker.txt)
+- PlayfairDisplay.ttf — Playfair Display (PlayfairDisplay.txt)
+- Poppins-Bold.ttf — Poppins (Poppins.txt)
+- PressStart2P-Regular.ttf — Press Start 2P (PressStart2P.txt)
+- Righteous-Regular.ttf — Righteous (Righteous.txt)
+- RussoOne-Regular.ttf — Russo One (RussoOne.txt)
+- Satisfy-Regular.ttf — Satisfy (Satisfy.txt)
+- Shrikhand-Regular.ttf — Shrikhand (Shrikhand.txt)
+- SpecialElite-Regular.ttf — Special Elite (SpecialElite.txt)
+- Staatliches-Regular.ttf — Staatliches (Staatliches.txt)
+- StickNoBills-Bold.ttf — Stick No Bills (StickNoBills.txt)
+- TitanOne-Regular.ttf — Titan One (TitanOne.txt)
+- Yaldevi-Bold.ttf — Yaldevi (Yaldevi.txt)

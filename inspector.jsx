@@ -1,3 +1,4 @@
+import { fonts } from './fonts.mjs'
 import { controlGlyphs } from './model.mjs'
 import { moves, motionKeys } from './atoms.mjs'
 import React from 'react'
@@ -703,6 +704,8 @@ export function Inspector({
           {!camera && (
             <>
               <h3>Appearance</h3>
+              {['Text', 'Caption'].includes(l.type) &&
+                menu('font', 'Font', ['System', ...Object.keys(fonts)])}
               {!pic &&
                 !focus &&
                 l.type !== 'Box' &&

@@ -3,7 +3,7 @@ name: nova-explainer
 description: Build, edit, narrate, render and check Nova Studio videos from code. Use for recreating motion techniques from earlier reference videos, finding reusable assets, individually animated SVG illustrations and typography, 3D product shots, blank or existing timelines, reusable motion parts, shared and private assets, dashboard animation, editor controls, external audio from Gemini or Antigravity, voice and captions, automatic background music ducking, and studio upgrades.
 ---
 
-# Nova Studio · skill v2.17.0
+# Nova Studio · skill v2.19.0
 
 Before adding or changing any shared asset, follow public/assets/README.md. For every new visual, including a single new part, update the asset index. For connected parts, create or update public/assets/assemblies/<set-id>.md with the final filenames, assembly order, positions, pivots and animation example. Read it before reuse. Verify the pose and motion and run npm test before finishing. Only nonverbal sound effects may be shared as audio. Never share voices.
 
@@ -34,6 +34,10 @@ For social media logos, app icons and stickers, check the [49 shared icons](refe
 For calendars, call controls, hover effects, cursor drags and photo resizing use [Interface motion](references/interface.md).
 
 For independent animation elements, saved layers, tutorial screens, profile orbits and feedback cards use [Motion parts](references/parts.md). Prefer separate editable layers when the user wants reuse.
+
+For agent QA, collaborative review cursors, pass indicators, typing on a phone, travel cards and route reveals use [Agent motion](references/video-recipes.md#agent-motion).
+
+For SaaS social templates, animated statistics, card fans, spotlight headlines, bar charts, selection boxes, split words, quotes, network globes or search calls to action use [SaaS motion](references/video-recipes.md#saas-motion).
 
 For interface questions, demo links and reusable project examples see [Editor and examples](references/editor.md).
 
